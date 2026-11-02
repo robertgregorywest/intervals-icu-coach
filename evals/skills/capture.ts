@@ -141,8 +141,6 @@ const GRADERS: Record<string, string> = {
 `,
   "plan-workout": `  - type: completed
   - type: skillInvoked
-  - type: skillInvoked
-    skill: compose-workout
   - type: noReplayMisses
   # TODO: exactly the calendar writes a good run makes (expect: [] for none),
   # on the workout's date — not necessarily the scenario date.

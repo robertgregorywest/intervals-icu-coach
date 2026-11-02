@@ -47,4 +47,4 @@ versioned).
 - Live athlete state stays out of all tracked files — `get_coaching_context` remains the only
   source of FTP/MAP/zones/fitness (ADR 0003 preserved).
 
-> **Note (2026-09-13):** `intervals-coach` has since been renamed `plan-workout`; it decides a bike/run session and hands the build to the forked `compose-workout` skill.
+> **Note (2026-09-13):** `intervals-coach` has since been renamed `plan-workout`; it decides a bike/run session and builds it. (2026-11-02: the build, once forked to `compose-workout`, now runs inside `plan-workout`.)

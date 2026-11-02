@@ -16,7 +16,7 @@ deleted the file and placed each piece where it is consumed.
   the workout builder now refuses such a label, so the rule is learned from the error on the one
   call that breaks it rather than paid for on every connection.
 - **Coaching and writing practice goes in a skill.** The raw grammar, examples, cadence rules and
-  head-unit granularity live in `compose-workout/syntax-cheatsheet.md` and `power-conversion.md`,
+  head-unit granularity live in `plan-workout/syntax-cheatsheet.md` and `power-conversion.md`,
   which are now canonical rather than mirrors. The tool inventory repeated the tool descriptions
   and was dropped.
 

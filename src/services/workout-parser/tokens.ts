@@ -1,7 +1,7 @@
 import type { PlannedCadence, PlannedPower } from "../../types.js";
 
 /**
- * The token vocabulary of a step line, as the compose-workout skill's syntax
+ * The token vocabulary of a step line, as the plan-workout skill's syntax
  * cheatsheet documents it and as the platform's own parse was measured to read it.
  *
  * A step line is a sequence of whitespace-separated tokens. Leading tokens that

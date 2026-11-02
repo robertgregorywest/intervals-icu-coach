@@ -1,6 +1,6 @@
 # Reaching Intervals.icu from a skill — the `./bin/icu` CLI
 
-Shared by every coaching skill that calls Intervals.icu, the forked ones included. Each skill states
+Shared by every coaching skill that calls Intervals.icu, the forked `ride-analysis` included. Each skill states
 its own permission tier (below) and points here for the rest.
 
 **Reach every Intervals.icu tool through `./bin/icu`, not through `mcp__intervals-icu__*`.** Both
@@ -34,9 +34,9 @@ cd <repo root> && \
 The CLI refuses a command annotated destructive unless it carries `--yes`. Which commands a skill
 runs is set by its tier:
 
-| Tier                          | Runs                                                                                                                                          |
-| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Read-only**                 | `get_*`, `list_*`, `compute_*`, `compare_*`, `forecast_*`, `describe` — nothing else, and never `--yes`.                                      |
-| **Build**                     | Read-only, plus `create_*`/`schedule_*`/`sync_*` (idempotent upserts, no `--yes` needed).                                                     |
-| **Build**, replacing an event | Build, plus `update_event --yes` on the one event id the caller's brief names — the athlete agreed to the replacement on the coaching thread. |
-| **Coaching**                  | Build, plus any other command with `--yes` once the athlete has agreed to the change in conversation (move/delete an event, and so on).       |
+| Tier                          | Runs                                                                                                                                    |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| **Read-only**                 | `get_*`, `list_*`, `compute_*`, `compare_*`, `forecast_*`, `describe` — nothing else, and never `--yes`.                                |
+| **Build**                     | Read-only, plus `create_*`/`schedule_*`/`sync_*` (idempotent upserts, no `--yes` needed).                                               |
+| **Build**, replacing an event | Build, plus `update_event --yes` on the one event id the athlete agreed, in conversation, that the session replaces.                    |
+| **Coaching**                  | Build, plus any other command with `--yes` once the athlete has agreed to the change in conversation (move/delete an event, and so on). |

@@ -80,9 +80,7 @@ describe("the work-word table in the syntax cheatsheet is the vocabulary", () =>
   const prescription = createPrescription({
     workoutParser: createWorkoutParser(),
   });
-  const cheatsheet = read(
-    ".claude/skills/compose-workout/syntax-cheatsheet.md"
-  );
+  const cheatsheet = read(".claude/skills/plan-workout/syntax-cheatsheet.md");
   const table = cheatsheet
     .split("## What a step label declares")[1]!
     .split("\n\n")
@@ -119,15 +117,16 @@ describe("the worked examples a composer copies label every hard step", () => {
   // makes more of their steps hard, so the check is stricter, never looser.
   const anchors = { ftp: 280 };
 
-  const examples = [
-    ...markdownUnder(".claude/skills/compose-workout"),
-    ...markdownUnder(".claude/skills/plan-workout"),
-  ].flatMap((file) =>
-    [...read(file).matchAll(/```(?:markdown)?\n([\s\S]*?)```/g)]
-      .map((m) => m[1]!.replace(/^---\n[\s\S]*?\n---\n/, ""))
-      // Workout text only: step lines, but not the `[label] [duration]` shape.
-      .filter((body) => /^- /m.test(body) && !body.includes("[label]"))
-      .map((body, i) => [`${relative(".claude/skills", file)} #${i + 1}`, body])
+  const examples = [...markdownUnder(".claude/skills/plan-workout")].flatMap(
+    (file) =>
+      [...read(file).matchAll(/```(?:markdown)?\n([\s\S]*?)```/g)]
+        .map((m) => m[1]!.replace(/^---\n[\s\S]*?\n---\n/, ""))
+        // Workout text only: step lines, but not the `[label] [duration]` shape.
+        .filter((body) => /^- /m.test(body) && !body.includes("[label]"))
+        .map((body, i) => [
+          `${relative(".claude/skills", file)} #${i + 1}`,
+          body,
+        ])
   );
 
   it("finds the examples", () => {

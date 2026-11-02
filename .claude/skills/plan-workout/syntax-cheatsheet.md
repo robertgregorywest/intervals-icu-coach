@@ -85,8 +85,8 @@ A cadence on a step is a **condition of the rep**, not a suggestion: `compare_pl
 
 - **Write it where cadence is part of what the rep trains** — race-pace and pursuit work, VO2 preloads, cadence drills, a recovery spin whose point is high cadence.
 - **Use a range for a floor.** There's no `≥` token — "hold ≥ 85" is `85-105rpm`; "above 100" is `100-130rpm`. A point target is for a cadence the rep must sit on.
-- **Leave it off warm-ups, recoveries, settles and cool-downs** unless the brief makes it the point of that step. A habitual `90rpm` there creates verdicts nobody reads.
-- **Carry a cadence the brief or library item names.** Don't invent one the brief doesn't ask for; if a rep's intent clearly depends on cadence and the brief gives none, say so in your report.
+- **Leave it off warm-ups, recoveries, settles and cool-downs** unless the session makes it the point of that step. A habitual `90rpm` there creates verdicts nobody reads.
+- **Carry a cadence the session's intent or the library item names.** Where a rep's intent clearly depends on cadence and nothing names one, agree it with the athlete.
 
 ## Gotchas
 

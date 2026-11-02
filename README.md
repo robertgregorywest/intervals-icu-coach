@@ -112,7 +112,7 @@ Coach mode is a four-tier context stack — most-durable first, later tiers over
 | --------------------------------- | ----------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
 | Coaching philosophy (durable)     | `coaching-philosophy` skill at [`.claude/skills/coaching-philosophy/`](.claude/skills/coaching-philosophy/) | Edit the skill files; commit                               |
 | Personal overrides + season       | `docs/personal/steering.md` (overrides, win on conflict) + `docs/personal/season.md` (gitignored)           | Edit the files                                             |
-| Workout-generation rules          | `plan-workout` and `compose-workout` skills under [`.claude/skills/`](.claude/skills/)                      | Edit the skill files; re-load Claude                       |
+| Workout-generation rules          | `plan-workout` skill under [`.claude/skills/`](.claude/skills/)                                             | Edit the skill files; re-load Claude                       |
 | Athlete state (FTP, MAP, fitness) | `get_coaching_context` tool                                                                                 | Always fresh — re-tested values flow through automatically |
 
 The durable coaching **philosophy is tracked in git** as the `coaching-philosophy` skill — the base every install shares. A single athlete personalises it with the gitignored `docs/personal/steering.md` (overrides) and `season.md`; when a steering tweak proves durable, promote it up into the skill.

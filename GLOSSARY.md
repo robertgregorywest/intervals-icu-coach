@@ -291,10 +291,6 @@ _Avoid_: journal, notes
 The span an execution review covers: from the date the Coaching log was last reviewed through, to today.
 _Avoid_: since last time, recent sessions
 
-**Workout brief**:
-The decision `plan-workout` hands to its build skill, `compose-workout`: what to build, the context that shapes it, and when.
-_Avoid_: prompt, spec
-
 ## Skill evals
 
 Replaying real moments from the athlete's history through the coaching skills, and scoring what they did.
@@ -350,7 +346,6 @@ _Avoid_: client, `IntervalsClient` (the only clients are the HTTP client and the
 ## Relationships
 
 - **Athlete anchors → everything that prescribes or judges**: every percentage target and every zone is read against the athlete's FTP or MAP
-- **Coaching → Workout library**: a **Workout brief** carries a planning decision to the build that writes it
 - **Prescription → Execution review, Training load**: **Planned steps** are what both review lenses judge against and what a **Forecast** costs
 - **Skill evals → Coaching**: a **Scenario** replays the coaching skills against a **Cassette**
 - **Track** stands apart: a placed **Run** is a measurement against the recording, never an **Execution record**

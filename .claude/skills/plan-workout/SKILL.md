@@ -1,23 +1,19 @@
 ---
 name: plan-workout
-description: Plan a single cycling/running workout on Intervals.icu — decide the session and whether a library workout fits, then hand the build to compose-workout. Use when the user asks to plan, build, or design a workout or intervals session. For a broader training conversation (load review, week/block planning, race readiness), suggest the athlete run /coaching-session.
+description: Plan, build and schedule a single cycling/running workout on Intervals.icu — decide the session, reuse a library workout when one fits, otherwise compose it. Use when the user asks to plan, build, or design a workout or intervals session. For a broader training conversation (load review, week/block planning, race readiness), suggest the athlete run /coaching-session.
 ---
 
 # plan-workout
 
-## Decide here, build in the fork
-
-This skill decides _what_ to build — the session for the day, and whether a library workout fits —
-with the athlete in the conversation and the context stack loaded. The build itself always goes to
-the **`compose-workout`** skill, which runs forked, out of this conversation: invoke it with the
-**workout brief** its "Your input" section defines. It owns the mechanics — power conversion,
-session structure, workout-text syntax, the write tools — so they never load here. The same holds
-whether you arrived from a `coaching-session` or the athlete asked you directly.
+Decides the session for the day with the athlete and the context stack loaded, agrees it, and
+writes it to the calendar — the same whether you arrived from a `coaching-session` or the athlete
+asked you directly.
 
 ## Session-start moves
 
 Read `docs/agents/icu-cli.md` (from the project root) before your first CLI call — working
-directory, piping, `describe`. You run at its **Read-only** tier: the build is `compose-workout`'s.
+directory, piping, `describe`. You run at its **Build** tier — or **Build, replacing an event**
+when the athlete has agreed in this conversation that the session replaces a planned one.
 
 **Reuse, don't repeat.** If you arrived from a `coaching-session` (or already pulled them this turn), the `get_coaching_context` snapshot and the personal files (`steering.md`, `season.md`) are already in context — reuse them, don't re-fetch. `list_workout_library` is _not_ usually among them, so run it regardless. Invoked cold, do both calls in parallel:
 
@@ -35,28 +31,55 @@ User asks for a workout
 get_coaching_context  +  list_workout_library     (parallel)
     │
     ▼
-Does a library workout fit the intent?
+Does a library workout fit the intent?            → library-vs-compose.md
     │
-    ├── Yes → library decision = that item's id
+    ├── Yes → schedule that item
     │
-    └── No  → library decision = compose fresh. Ask: should it be saved to the library for reuse?
+    └── No  → compose fresh. Ask: should it be saved to the library?
     │
     ▼
 Replacing a planned event? (agree it with the athlete, note its id)
     │
     ▼
-workout brief  →  compose-workout (forked)  →  one holding line, end turn
-    │
-    ▼
-report arrives  →  relay it
+Agreed?  →  write it  →  confirm from the tool's response
 ```
 
-**The build is a barrier.** `compose-workout` runs in the background: invoking it returns only an
-agent name, and its report arrives later as a notification. After dispatching, write one holding
-line ("Building <session> for <date>…") and end the turn. Relay what was written — or why the build
-stopped — only from the report itself.
+**Agree before writing.** When the athlete's request already names the session and the date
+("put the openers in for Saturday"), that is the agreement — write it. When you chose the
+session, or changed the one they named beyond what they asked, show it first — the library item,
+or the composed steps with their watts and the session's length — and write on their yes.
 
-See [library-vs-compose.md](library-vs-compose.md) for the full reasoning.
+## Building it
+
+Read only the files the session needs (this skill's folder):
+
+- [power-conversion.md](power-conversion.md) — reason in %MAP/%FTP, emit absolute watts at the
+  API boundary.
+- [session-patterns.md](session-patterns.md) — structure norms by session type (Z2, threshold,
+  VO2, sweet spot, recovery, race-prep).
+- [syntax-cheatsheet.md](syntax-cheatsheet.md) — the workout-text syntax Intervals.icu expects,
+  what a step label's first word declares, and when a step carries a cadence.
+- [vo2-preloaded-shorts.md](vo2-preloaded-shorts.md) as the session calls for.
+
+**Label every work step from the vocabulary** in `syntax-cheatsheet.md` — its first word is what
+declares the step as the session's intent, and a work step labelled outside the vocabulary is
+invisible to the execution review. `create_workout` warns when a step prescribed at or above 88% FTP
+carries no work word; if that warning comes back on a step that was meant to be judged, relabel and
+write again.
+
+**Lighten within the intent** when `get_coaching_context` flags readiness (fatigue, soreness, poor
+sleep): fewer reps or a lower band, the same session type.
+
+**Writing it.**
+
+- **Library item** — `schedule_library_workout`, which copies its description verbatim.
+- **Composed** — `create_workout`.
+- **Replacing an agreed event** — write onto that id with `update_event --yes`: `steps` for a
+  composed session, or the library item's `description` from `get_workout_library_item`.
+- **Saving to the library** — write `templates/workouts/<seedId>.md`, then run
+  `sync_workout_library`.
+
+Confirm what was written from the tool's response, not from the draft.
 
 ## Constraints
 
