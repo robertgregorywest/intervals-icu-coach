@@ -1,6 +1,6 @@
 ---
 name: instagram-research
-description: Download all images + caption from a public Instagram post so the model can read them. Use whenever the user pastes an instagram.com/p/<shortcode>/ URL and asks for analysis, summary, or to fold insights into the project. WebFetch cannot read Instagram (auth wall); this skill is the only reliable path.
+description: Download and read Instagram content — a post's images and caption, a reel's speech, or a profile's recent posts — so the model can analyse it. Use whenever the user pastes an instagram.com post, reel or profile URL and asks for analysis, summary, or to fold insights into the project. WebFetch cannot read Instagram (auth wall); this skill is the only reliable path.
 ---
 
 # instagram-research
@@ -9,7 +9,9 @@ User regularly shares Instagram posts with cycling/coaching insights (e.g. @know
 
 ## When to invoke
 
-The user message contains an `instagram.com/p/<shortcode>/` URL **and** asks for analysis, reading, or integration into the project. If the user is just sharing a link without asking for analysis, ask first.
+The user message contains an Instagram post, reel or profile URL **and** asks for analysis, reading, or integration into the project. If the user is just sharing a link without asking for analysis, ask first.
+
+**Profile or reel?** Follow [profiles-and-reels.md](profiles-and-reels.md) instead of _The command_ below: captions-first triage, one profile download, reel transcription, and the long-form source a reel points to.
 
 ## Setup
 
@@ -68,6 +70,16 @@ Use **absolute paths** for everything below — see the "do not cd" note in _Wha
 2. **Read each image in slide order** with the `Read` tool (multimodal). Transcribe the substantive text and describe any charts/diagrams before summarising.
 3. **Cite sources visible on the slides** (e.g. "Vaccari et al. 2020", "Odden et al. 2024") so the user can verify the underlying paper before you change project code.
 
+## Report
+
+Read the coaching skills the content touches (`coaching-philosophy`, `plan-workout`, `plan-strength-training`, and `docs/personal/season.md` for who the athlete is), then sort every insight into three buckets:
+
+- **New** — not in the skills; name the file it would change and the line of evidence behind it.
+- **Already covered** — name where.
+- **Not relevant to this athlete** — one line on why (event type, discipline).
+
+Lead with _New_; say plainly when it is empty. When a claim rests on the creator's own experience rather than a cited paper, say so.
+
 ## Cookie troubleshooting
 
 In the cloud, a login redirect means `INSTAGRAM_SESSIONID` has expired — ask the user to copy a fresh `sessionid` into the environment settings and start a new session.
@@ -77,7 +89,7 @@ On the laptop, `gallery-dl --cookies-from-browser chrome` reads Chrome's encrypt
 1. **HTTP redirect to login** — your stored cookies are stale or expired. Open Chrome, visit instagram.com, confirm you're logged in, retry.
 2. **Command hangs with no output** — Chrome is running and has the cookie DB locked. Ask the user to fully quit Chrome (Cmd+Q, not just close window) and retry.
 
-If both fail, fall back to a manual `cookies.txt`: install a "Get cookies.txt LOCALLY" Chrome extension, export instagram.com cookies, save to `~/.config/gallery-dl/instagram-cookies.txt`, then swap `--cookies-from-browser chrome` for `--cookies ~/.config/gallery-dl/instagram-cookies.txt`. This path also works while Chrome is open.
+If both fail, fall back to a `cookies.txt`. Easiest: with Chrome quit, export once with `gallery-dl --cookies-from-browser chrome --cookies-export ~/.config/gallery-dl/instagram-cookies.txt --simulate <any post URL>` (also the speed-up for multi-call runs — see [profiles-and-reels.md](profiles-and-reels.md)). Otherwise install a "Get cookies.txt LOCALLY" Chrome extension, export instagram.com cookies, save to `~/.config/gallery-dl/instagram-cookies.txt`, then swap `--cookies-from-browser chrome` for `--cookies ~/.config/gallery-dl/instagram-cookies.txt`. This path also works while Chrome is open.
 
 ## What not to do
 
