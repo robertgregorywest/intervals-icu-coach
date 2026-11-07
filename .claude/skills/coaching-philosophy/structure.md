@@ -44,6 +44,17 @@ reps (3–5 min) first, then preloaded short intermittents (30/15-type), which o
 effort-matched 5-min reps in trained and elite cyclists (Rønnestad et al., 2015, _Scand J Med Sci
 Sports_ 25:143; 2020, 30:849). In race-specific blocks, race-pace reps carry the VO₂ load.
 
+**Super-threshold: a candidate third format.** 6–8 min reps just above threshold (~105–108% FTP)
+accumulate roughly twice the time near VO₂max of 4-min reps at a lower RPE. In trained recreational
+cyclists, 4×8 min at the hardest sustainable pace (~90% HRpeak) beat 4×4 and 4×16 over 7 weeks on
+VO₂peak and power at 4 mmol/L — ~11% against 4–6% (Seiler et al., 2013, _Scand J Med Sci Sports_
+23:74). Of five formats, 8×4 min at 85% of peak aerobic power gave the largest 40 km TT gain
+(Stepto et al., 1999, _Med Sci Sports Exerc_ 31:736). At a low FTP:MAP, 105–108% FTP lands at the
+bottom of the long-rep band, so this is the long rep stretched, not a new intensity: the lever is
+rep length and accumulated time (~32 min against 16). The evidence is thin — small groups, 3–7
+week trials, no masters — so it enters as a declared experiment against 4×4 in the first half of
+the main VO₂ block, never as a default.
+
 In build blocks, HIT/track work is a _maintenance_ dose and the hard-day budget goes to the sustained
 middle; specific-prep and sharpening blocks deliberately flip that emphasis, and the last four weeks before
 an A race invert the build rules outright ([peaking.md](peaking.md)).
