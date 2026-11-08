@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { loadTemplates } from "../../../src/services/workout-library/loader.js";
 import { renderDescription } from "../../../src/services/workout-library/render.js";
+import { easyStepBreaches } from "../../../src/services/workout-library/easy-steps.js";
 
 /**
  * Anchors are fixed, not the athlete's live MAP/FTP: the snapshot pins what the
@@ -35,6 +36,26 @@ describe("shipped templates", () => {
       expect(Boolean(t.basis), `${t.seedId} basis`).toBe(anchored);
     }
   });
+});
+
+/**
+ * Easy steps must stay below the middle band at any plausible FTP:MAP ratio.
+ * 0.68 is below this athlete's lowest on record (~0.69, a top-heavy pursuiter);
+ * 0.85 is a diesel. A %MAP warm-up or endurance band that is easy at a typical
+ * ratio is tempo at a low one — this is the check that would have caught the
+ * 50–65% MAP Z2 band rendering at 94% FTP.
+ */
+describe("easy steps", () => {
+  for (const ratio of [0.68, 0.75, 0.85]) {
+    it(`stay below the middle band at FTP:MAP ${ratio}`, () => {
+      const anchors = {
+        mapWatts: MAP_WATTS,
+        ftpWatts: Math.round(MAP_WATTS * ratio),
+      };
+      const breaches = templates.flatMap((t) => easyStepBreaches(t, anchors));
+      expect(breaches).toEqual([]);
+    });
+  }
 });
 
 /**

@@ -49,9 +49,9 @@ on the fixed gear). → [intensity-anchoring.md](intensity-anchoring.md)
 
 Hard constraints the coach should **always** respect.
 
-- Z2 NP cap **≤ 65% MAP** — the top of CycleCoach L2 (core endurance, 50–65% MAP), the band the
-  MAP zones port from cyclecoach.com/calculator. Compute from live MAP, never a cached wattage.
-  Short excursions fine if NP stays capped.
+- Z2 NP cap **≤ 75% FTP** — just below the middle band (76% FTP). Compute from live FTP, never a
+  cached wattage. Short excursions fine if NP stays capped. Not %MAP: CycleCoach's L2 (50–65% MAP)
+  assumes a typical FTP:MAP, and at a low ratio its top is ~94% FTP — tempo, not Z2.
 - **No high-intensity day after heavy strength.**
 - **VO₂ work is prescribed and judged on power** — %MAP, never %FTP. Heart rate checks the
   stimulus (the final rep or series reaching ≥90% HRmax) and is never the outcome.

@@ -13,6 +13,11 @@ intermittents just below MAP. Prescribe VO₂ work self-paced against a floor, a
 long-rep bands to a 5-min test when one exists. Never anchor supra-MAP work in %FTP: at a low
 FTP:MAP, 120–140% FTP is sub-MAP (Sandford et al., 2021, _Sports Med_ 51:2017).
 
+**Sub-threshold steady work is anchored on FTP.** Z2, tempo and every easy step — warm-up,
+recovery, cool-down — read against FTP, or sit below the middle band (76% FTP) at the live ratio. A
+%MAP band that is easy at a typical FTP:MAP is tempo at a low one. `sync_workout_library` warns,
+and the template tests fail, when a template's easy step renders inside the middle band.
+
 Live MAP/FTP values and the _current_ FTP:MAP ratio are athlete state — read them from
 `get_coaching_context`, don't hard-code them here. Season-specific ratio targets live in
 `docs/personal/season.md`.

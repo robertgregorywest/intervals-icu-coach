@@ -350,3 +350,24 @@ describe("runSync — adopting pre-marker workouts", () => {
     expect(api.updateWorkout).not.toHaveBeenCalled();
   });
 });
+
+describe("runSync — easy steps", () => {
+  it("warns when an easy step renders inside the middle band", async () => {
+    const report = await runSync(fakeApi(), ANCHORS, [
+      template("z2", { body: "- Endurance 2h 50-65%" }),
+    ]);
+    expect(report.created).toHaveLength(1);
+    expect(report.warnings).toEqual([
+      expect.stringMatching(
+        /^z2: easy step "Endurance" tops out at 270 W, inside the middle band \(from 220 W at FTP 290\)/
+      ),
+    ]);
+  });
+
+  it("does not warn when the easy steps sit below the band", async () => {
+    const report = await runSync(fakeApi(), ANCHORS, [
+      template("z2", { body: "- Endurance 2h 40-50%" }),
+    ]);
+    expect(report.warnings).toEqual([]);
+  });
+});

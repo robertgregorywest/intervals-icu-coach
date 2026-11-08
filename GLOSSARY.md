@@ -174,6 +174,10 @@ _Avoid_: seed, refresh, import
 The anchor, MAP or FTP, that a Workout template's percentages are read against. One per template.
 _Avoid_: reference, anchor type
 
+**Easy step**:
+A Workout template step whose label names it a warm-up, recovery, cool-down or endurance step. Lasting a minute or more, it must render below the Middle band at the anchors it is synced with.
+_Avoid_: support step, recovery step
+
 **Anchored target**:
 A percentage in a Workout template, whose watts move when the Basis moves.
 _Avoid_: relative target

@@ -83,7 +83,8 @@ const syncWorkoutLibrarySchema = z.object({
     .optional()
     .describe(
       "Athlete's current FTP in watts. Templates whose basis is FTP are rendered " +
-        "against this value; omit and they are skipped."
+        "against this value; omit and they are skipped. Also the reference for the " +
+        "easy-step check across every template — always supply it."
     ),
   dryRun: z
     .boolean()
@@ -135,6 +136,7 @@ export const syncWorkoutLibraryTool = defineTool({
     "MAP or FTP has moved. Run it after editing a template AND after a new test result. " +
     "Never deletes: a library workout whose template has gone is reported as an orphan. " +
     "Hand edits made in the Intervals.icu UI are overwritten — edit the template file instead. " +
+    "Warns when an easy step (warm-up, recovery, cool-down, endurance) renders inside the middle band at the supplied FTP. " +
     "Use dryRun=true to preview. " +
     "Returns: { dryRun, created, updated, unchanged, skipped, orphans, warnings }.",
   schema: syncWorkoutLibrarySchema,
