@@ -39,6 +39,7 @@ export function createPrescription(deps: PrescriptionDeps): IPrescription {
         ftp: planFtp(event, ride, athlete.ftp ?? null),
         powerZones: athlete.powerZones,
       }),
+    role: stepRole,
     shape: (text) => prescriptionShape(read(text)),
     keySessionFloorPctFtp: KEY_SESSION_FLOOR_PCT_FTP,
   };

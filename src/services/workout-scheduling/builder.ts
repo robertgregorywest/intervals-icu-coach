@@ -2,6 +2,7 @@ import type { IntervalsEvent, SportType } from "../../types.js";
 import type { WorkoutPlan, WorkoutStep, RepeatBlock } from "./plan.js";
 import { isRepeatBlock } from "./plan.js";
 import type { IWorkoutParser } from "../workout-parser/index.js";
+import type { IPrescription } from "../prescription/index.js";
 
 /**
  * Refuses a label the platform would not read back as a label. Intervals.icu
@@ -15,6 +16,35 @@ function assertPlainLabel(label: string, parser: IWorkoutParser): void {
     `Step label "${label}" contains "${token}", which Intervals.icu reads as ` +
       `the step's duration or target, corrupting the step. Keep step labels to ` +
       `plain words and put numeric detail in the workout's notes.`
+  );
+}
+
+/**
+ * Refuses a **Work step** written with no target. Intervals.icu plots an
+ * untargeted step as an empty bar and costs it no load, so the step that is the
+ * session's point — a test, an all-out effort — vanishes from the session plan
+ * and from the forecast, and the execution review has nothing to judge it by.
+ * Support steps are left alone: an untargeted spin is the author's call.
+ */
+export function assertTargetedWorkSteps(
+  steps: Array<WorkoutStep | RepeatBlock>,
+  prescription: IPrescription
+): void {
+  const untargeted = steps
+    .flatMap((step) => (isRepeatBlock(step) ? step.steps : [step]))
+    .filter(
+      (step) => !step.target?.trim() && prescription.role(step.label) === "work"
+    );
+  if (untargeted.length === 0) return;
+
+  const labels = [...new Set(untargeted.map((step) => `"${step.label}"`))];
+  throw new Error(
+    `Work step ${labels.join(", ")} has no target. Intervals.icu shows an ` +
+      `untargeted step as an empty bar with no load, so the effort disappears ` +
+      `from the session plan. Give every work step a target. For a test or ` +
+      `all-out effort, open the label with Max, Test or Peak and give it a watt ` +
+      `band whose floor is the least a genuine effort delivers (e.g. "540w-810w" ` +
+      `for a 5 s sprint): riding over it is never reported as exceeded.`
   );
 }
 

@@ -2,7 +2,11 @@ import type { IEventsApi } from "../events/index.js";
 import type { IPrescription } from "../prescription/index.js";
 import type { IWorkoutParser } from "../workout-parser/index.js";
 import type { IntervalsEvent } from "../../types.js";
-import { startOfDay, toDescription } from "./builder.js";
+import {
+  assertTargetedWorkSteps,
+  startOfDay,
+  toDescription,
+} from "./builder.js";
 import type { EventChanges } from "./types.js";
 
 /** Refuses any change that would silently destroy a workout's structure. */
@@ -52,6 +56,8 @@ export async function updateEvent(
       );
     }
   }
+
+  if (steps) assertTargetedWorkSteps(steps, prescription);
 
   const data: Partial<IntervalsEvent> = {};
   if (name !== undefined) data.name = name;

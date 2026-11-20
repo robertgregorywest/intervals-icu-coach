@@ -126,6 +126,45 @@ describe("schedulePlan", () => {
     ).rejects.toThrow(/contains "60s"/);
     expect(createEvents).not.toHaveBeenCalled();
   });
+
+  it("refuses a work step with no target inside a repeat block, before writing", async () => {
+    const { scheduling, createEvents } = setup();
+    await expect(
+      scheduling.schedulePlan({
+        name: "Standing starts",
+        date: "2026-11-21",
+        sportType: "Ride",
+        steps: [
+          {
+            iterations: 3,
+            steps: [
+              { label: "Max standing start", duration: "5s" },
+              { label: "Easy", duration: "5m", target: "140w-170w" },
+            ],
+          },
+        ],
+      })
+    ).rejects.toThrow(/"Max standing start" has no target/);
+    expect(createEvents).not.toHaveBeenCalled();
+  });
+
+  it("writes a support step with no target", async () => {
+    const { scheduling, createEvents } = setup();
+    await scheduling.schedulePlan({
+      name: "Spin",
+      date: "2026-11-21",
+      sportType: "Ride",
+      steps: [
+        { label: "Easy", duration: "20m" },
+        { label: "Max one minute", duration: "1m", target: "400w-540w" },
+      ],
+    });
+    expect(createEvents).toHaveBeenCalledWith([
+      expect.objectContaining({
+        description: "- Easy 20m\n\n- Max one minute 1m 400w-540w",
+      }),
+    ]);
+  });
 });
 
 describe("scheduleLibraryWorkout", () => {
@@ -482,6 +521,16 @@ describe("updateEvent — the structure guard", () => {
         steps: [{ label: "Easy Z2 spin", duration: "45m", target: "180w" }],
       })
     ).rejects.toThrow(/contains "Z2"/);
+    expect(updateEvent).not.toHaveBeenCalled();
+  });
+
+  it("refuses a work step with no target", async () => {
+    const { scheduling, updateEvent } = setup();
+    await expect(
+      scheduling.updateEvent(1, {
+        steps: [{ label: "Sprint seated", duration: "8s" }],
+      })
+    ).rejects.toThrow(/"Sprint seated" has no target/);
     expect(updateEvent).not.toHaveBeenCalled();
   });
 });

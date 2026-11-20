@@ -79,6 +79,30 @@ Support steps take any other label — `Warm-up`, `Recovery`, `Easy`, `Off`, `Co
 
 **A work step whose label falls outside the vocabulary is invisible to the review**, which is the one way a real miss goes unreported. `create_workout` warns when a step prescribed at or above 88% FTP carries no work word. Leave a step unlabelled deliberately only where it is meant to go unjudged — a ramp test's steps, a warm-up's build.
 
+## Tests and all-out efforts
+
+**Every work step carries a target — an all-out effort included.** There is no "max" or "all-out" token: a step with only a duration (`- Max standing start 5s`) parses, but Intervals.icu draws it as an empty bar, gives it no load and leaves the review nothing to judge. `create_workout` and `update_event` refuse a work step with no target.
+
+Write a maximal effort as an **open-ended work step**: first word `Max`, `Test` or `Peak`, and a watt band from the `mapZones` zone the effort lives in (`get_coaching_context`). The band's floor is the least a genuine effort delivers; riding over the top is the step working and is never reported as exceeded.
+
+| Effort              | Band                                                   |
+| ------------------- | ------------------------------------------------------ |
+| 5–20 s sprint/start | NMP `lowW`–`highW` (150% MAP up to the sprint ceiling) |
+| 20–60 s all-out     | L7 `lowW`–`highW` (110–150% MAP)                       |
+
+At MAP 360 W (NMP 540–813 W, L7 396–540 W, rounded):
+
+```
+3x
+- Max standing start 5s 540w-810w
+- Easy 5m 140w-170w
+
+- Easy 12m 150w-190w
+- Max one minute 1m 400w-540w
+```
+
+Use a `Sprint`/`Standing` label instead only when the band is a ceiling as well as a floor — repeatable sprints you want held, not maxed.
+
 ## When to write a cadence
 
 A cadence on a step is a **condition of the rep**, not a suggestion: `compare_planned_vs_actual` judges every step that carries one (±5 rpm on a point, a range on its own band), and the execution review reports a miss. So:

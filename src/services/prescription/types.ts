@@ -169,6 +169,11 @@ export interface IPrescription {
     ride: { icu_ftp?: unknown } | null | undefined,
     athlete: ParseAnchors
   ): Prescription;
+  /**
+   * A step label's **Work step** role, for a step not yet written — so the
+   * workout builder can hold a work step to rules a support step escapes.
+   */
+  role(label: string | undefined): StepRole;
   /** Step count and time of workout text; distance steps are counted and flagged. */
   shape(text: string): PrescriptionShape;
   /** The key-session floor as a percentage of FTP, for messages that quote it. */

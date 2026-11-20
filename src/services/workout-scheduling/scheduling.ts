@@ -4,7 +4,11 @@ import type { IAthleteAnchors } from "../athlete-anchors/index.js";
 import type { IPrescription, UnreviewableStep } from "../prescription/index.js";
 import type { IWorkoutParser } from "../workout-parser/index.js";
 import type { IntervalsEvent, SportType } from "../../types.js";
-import { buildEvent, workoutEvent } from "./builder.js";
+import {
+  assertTargetedWorkSteps,
+  buildEvent,
+  workoutEvent,
+} from "./builder.js";
 import { updateEvent } from "./update.js";
 import type { WorkoutPlan } from "./plan.js";
 import type {
@@ -20,7 +24,10 @@ export interface WorkoutSchedulingDeps {
   workoutLibrary: IWorkoutLibrary;
   /** FTP and the power zones the unreviewable-step warning is judged at. */
   anchors: IAthleteAnchors;
-  /** Reads the written text back, for the update guard and the warning. */
+  /**
+   * Reads the written text back, for the update guard and the warning, and
+   * names the work steps a target is required on.
+   */
   prescription: IPrescription;
   /** Refuses a step label the platform would cut short. */
   workoutParser: IWorkoutParser;
@@ -30,6 +37,7 @@ export class WorkoutScheduling implements IWorkoutScheduling {
   constructor(private deps: WorkoutSchedulingDeps) {}
 
   async schedulePlan(plan: WorkoutPlan): Promise<ScheduledWorkouts> {
+    assertTargetedWorkSteps(plan.steps, this.deps.prescription);
     return this.write(buildEvent(plan, this.deps.workoutParser), {
       warn: true,
     });

@@ -34,6 +34,9 @@ export const workoutStepSchema = z.object({
     .describe(
       "Intensity target — prefer absolute watts when user gives specific power numbers. " +
         'A range like "160w-256w" is a steady target BAND (ride held within the range), NOT a ramp. ' +
+        "Required on a work step, all-out efforts included: Intervals.icu shows an untargeted step " +
+        "as an empty bar with no load, so the write is refused. A test or maximal effort takes a " +
+        "watt band whose floor is the least a genuine effort delivers. " +
         'Examples: "200w" (watts), "160w-256w" (watt band), "75%" (FTP%), "Z2" (zone), "70% HR", "5:00/km Pace"'
     ),
   cadence: z.string().optional().describe('Cadence target, e.g. "90rpm"'),
