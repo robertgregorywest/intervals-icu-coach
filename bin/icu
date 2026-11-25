@@ -1,9 +1,20 @@
 #!/usr/bin/env -S npx tsx
-import "dotenv/config";
-import { createServices } from "../src/index.js";
-import { evalServicesOptions } from "../src/cassette.js";
-import { runCli } from "../src/cli/main.js";
-import { TOOLS } from "../src/registry.js";
+import { existsSync } from "node:fs";
+
+// Static imports resolve before any line runs, so without node_modules the
+// CLI died on a stack trace about `dotenv`. Check first, then import.
+if (!existsSync(new URL("../node_modules", import.meta.url))) {
+  process.stderr.write(
+    "icu: dependencies are not installed. Run `npm ci` in the repo root.\n"
+  );
+  process.exit(1);
+}
+
+await import("dotenv/config");
+const { createServices } = await import("../src/index.js");
+const { evalServicesOptions } = await import("../src/cassette.js");
+const { runCli } = await import("../src/cli/main.js");
+const { TOOLS } = await import("../src/registry.js");
 
 await runCli(
   process.argv.slice(2),

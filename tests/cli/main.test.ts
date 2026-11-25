@@ -190,6 +190,26 @@ describe("CLI tool invocation", () => {
 
     expect(io.exitCode).toBe(1);
     expect(io.errLines[0]).toContain("no_such_tool");
+    expect(io.errLines[0]).not.toContain("Did you mean");
+  });
+
+  it("suggests tools whose nouns match a wrong verb or plural", async () => {
+    const { tools, readHandler } = stubTools();
+    const io = makeIO();
+    await runCli(["list_things"], tools, SERVICES, io);
+
+    expect(io.exitCode).toBe(1);
+    expect(io.errLines[0]).toContain("Did you mean: read_thing, delete_thing?");
+    expect(readHandler).not.toHaveBeenCalled();
+  });
+
+  it("suggests nothing when only the verb matches", async () => {
+    const { tools } = stubTools();
+    const io = makeIO();
+    await runCli(["read_widget"], tools, SERVICES, io);
+
+    expect(io.exitCode).toBe(1);
+    expect(io.errLines[0]).not.toContain("Did you mean");
   });
 
   it("exits 1 on Zod validation failure", async () => {

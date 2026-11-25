@@ -15,6 +15,33 @@ function serialize(value: unknown, isTTY: boolean): string {
   return isTTY ? JSON.stringify(value, null, 2) : JSON.stringify(value);
 }
 
+// A guessed name usually gets the noun right and the verb wrong
+// (`list_events` for `get_events`), so match on the words after the verb,
+// singularised. Sharing only a verb suggests nothing.
+const MAX_SUGGESTIONS = 3;
+
+function nouns(name: string): Set<string> {
+  return new Set(
+    name
+      .split("_")
+      .slice(1)
+      .map((w) => w.replace(/s$/, ""))
+  );
+}
+
+function nearestTools(command: string, tools: readonly ToolDef[]): string[] {
+  const wanted = nouns(command);
+  return tools
+    .map((t) => ({
+      name: t.name,
+      shared: [...nouns(t.name)].filter((w) => wanted.has(w)).length,
+    }))
+    .filter((t) => t.shared > 0)
+    .sort((a, b) => b.shared - a.shared)
+    .slice(0, MAX_SUGGESTIONS)
+    .map((t) => t.name);
+}
+
 /** `tools` is the registry's `TOOLS` in production; tests pass a stub registry. */
 export async function runCli(
   argv: string[],
@@ -87,8 +114,10 @@ export async function runCli(
   // tool invocation
   const toolDef = tools.find((t) => t.name === command);
   if (!toolDef) {
+    const near = nearestTools(command, tools);
+    const hint = near.length > 0 ? ` Did you mean: ${near.join(", ")}?` : "";
     io.stderr(
-      `Unknown command: "${command}". Run \`icu describe\` for the tool catalogue.`
+      `Unknown command: "${command}".${hint} Run \`icu describe\` for the tool catalogue.`
     );
     io.exit(1);
     return;
