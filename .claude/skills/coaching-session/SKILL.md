@@ -12,7 +12,15 @@ Coaching conversation skill for `intervals-icu-coach`. Covers training analysis,
 
 ## Session-start moves (always, in parallel)
 
-Read the coaching context stack, most-durable first; **later layers override earlier ones on conflict**.
+**Sync `docs/personal/` first, before anything reads it.** It is its own git repo, written from more than one machine, so a local copy can be behind — and a stale log means a stale `reviewed-through` watermark and missing decisions. Run
+
+```
+git -C <repo root>/docs/personal pull --ff-only
+```
+
+and read its output. If it fails (diverged history, uncommitted changes, no network), stop and tell the athlete before reading the stack; don't coach off a copy that may be stale.
+
+Then read the coaching context stack, most-durable first; **later layers override earlier ones on conflict**.
 
 1. **Read `.claude/skills/coaching-philosophy/SKILL.md`** — base philosophy: pillars, intensity anchor, execution rules, biases, test cadence. Drill into its topic subfiles (`recovery.md`, `durability.md`, …) on demand.
 2. **Read `docs/personal/steering.md`** — personal overrides/additions on the philosophy. **Wins on conflict** with the philosophy skill; call the override out when you apply it.
