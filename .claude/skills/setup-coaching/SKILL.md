@@ -104,9 +104,10 @@ athlete.
 
 ## 6. Workout library (optional)
 
-`./bin/icu get_coaching_context`: offer the sync only when `map` and `athlete.ftp` are both
-non-null. A null `map` (no MAP ramp test in 90 days) → skip, and say their first MAP ramp test unlocks
-it; never take a MAP the athlete types in.
+`./bin/icu get_coaching_context` supplies the anchors; take MAP and FTP only from it, never as
+numbers the athlete types in. A null `athlete.ftp` → skip the step, and say setting FTP in
+Intervals.icu unlocks it. A null `map` (no MAP ramp test in 90 days) → sync with FTP alone: the
+MAP-based templates are skipped, and say their first MAP ramp test adds them.
 
 When offered: `./bin/icu describe sync_workout_library` for its arguments, run it with
 `dryRun: true`, show what it would create and update in their Intervals.icu library, and run it
