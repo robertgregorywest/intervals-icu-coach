@@ -7,7 +7,7 @@ An MCP server, CLI and set of coaching skills for your [Intervals.icu](https://i
 - **34 tools** covering activities, calendar events, fitness metrics, power curves, workout creation, a managed workout library, wellness, analysis, weekly summaries, planned-vs-actual session verification, intensity-distribution comparison, a one-call execution review, load forecasting, a power-profile report, track lap-split alignment, sensorless track speed and timed session records, and a one-call coaching snapshot
 - **Structured workout creation**: build interval sessions on your Intervals.icu calendar using the native workout text syntax
 - **Workout library as tracked files**: curated workouts live as Markdown templates in `templates/workouts/`, written in %MAP / %FTP. One command renders them at your current test values and reconciles your Intervals.icu library, so absolute watts follow your fitness.
-- **Coach mode** (Claude Code, from a clone): repo skills carry the coaching logic — `coaching-philosophy` (durable principles, tracked in git), `coaching-session`, `plan-workout` and `plan-strength-training`. Personalise with your gitignored `docs/personal/steering.md` (overrides that win on conflict) and `season.md`. Athlete state (FTP, zones, fitness) comes from the `get_coaching_context` tool — always fresh, no files to maintain.
+- **Coach mode** (Claude Code, from a clone): repo skills carry the coaching logic — `coaching-philosophy` (durable principles, tracked in git), `coaching-session`, `plan-workout` and `plan-strength-training`. Personalise with `steering.md` and `season.md` in your private Personal repo (`docs/personal/`) — steering overrides win on conflict. Athlete state (FTP, zones, fitness) comes from the `get_coaching_context` tool — always fresh, no files to maintain.
 - **Analysis tools**: aerobic decoupling, interval comparison, power curves, and fitness trends
 
 ## Quick Start
@@ -99,25 +99,23 @@ The MCP server covers the Intervals.icu interaction — the tools above, in any 
 ```bash
 git clone https://github.com/robertgregorywest/intervals-icu-coach.git
 cd intervals-icu-coach
-npm install
-cp .env.example .env   # then set INTERVALS_API_KEY — ./bin/icu loads it
 claude                 # run Claude Code from the repo root
 ```
 
-Then start a session with `/coaching-session`.
+Then run `/setup-coaching`. It installs dependencies, has you put your Intervals.icu API key in `.env`, and sets up your **Personal repo** — a private git repo checked out at `docs/personal/` that holds your steering, season, coaching log and records. Starting out, it creates one (with a private GitHub remote via `gh`, a URL you give, or local-only); on a new machine, it clones yours. Run it again any time as a health check. Then start a session with `/coaching-session`.
 
 Coach mode is a four-tier context stack — most-durable first, later tiers override earlier ones on conflict — none of which require restarting the server:
 
 | Concern                           | Where it lives                                                                                              | How to update                                              |
 | --------------------------------- | ----------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
 | Coaching philosophy (durable)     | `coaching-philosophy` skill at [`.claude/skills/coaching-philosophy/`](.claude/skills/coaching-philosophy/) | Edit the skill files; commit                               |
-| Personal overrides + season       | `docs/personal/steering.md` (overrides, win on conflict) + `docs/personal/season.md` (gitignored)           | Edit the files                                             |
+| Personal overrides + season       | `docs/personal/steering.md` (overrides, win on conflict) + `docs/personal/season.md` (Personal repo)        | Edit the files                                             |
 | Workout-generation rules          | `plan-workout` skill under [`.claude/skills/`](.claude/skills/)                                             | Edit the skill files; re-load Claude                       |
 | Athlete state (FTP, MAP, fitness) | `get_coaching_context` tool                                                                                 | Always fresh — re-tested values flow through automatically |
 
-The durable coaching **philosophy is tracked in git** as the `coaching-philosophy` skill — the base every install shares. A single athlete personalises it with the gitignored `docs/personal/steering.md` (overrides) and `season.md`; when a steering tweak proves durable, promote it up into the skill.
+The durable coaching **philosophy is tracked in git** as the `coaching-philosophy` skill — the base every install shares. A single athlete personalises it with `docs/personal/steering.md` (overrides) and `season.md`; when a steering tweak proves durable, promote it up into the skill.
 
-**Bootstrapping**: copy the scaffolds at [`templates/personal/`](templates/personal/) into `docs/personal/` and fill in `season.md` and `steering.md`. `coaching-log.md` is created by the first session.
+**Bootstrapping**: `/setup-coaching` creates the Personal repo; `/coaching-session` writes your first `season.md` with you, from the scaffold at [`templates/personal/`](templates/personal/). `steering.md` is optional, and `coaching-log.md` is created by the first session.
 
 ## Workout library
 

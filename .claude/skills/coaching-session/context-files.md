@@ -51,6 +51,8 @@ test and no fact has two homes.**
 
 ## New season
 
+A first season has no `season.md` to archive and no `steering.md` to review: skip steps 1 and 3.
+
 1. Move `season.md` to `docs/personal/archive/season-YYYY-YY.md` with `git mv`, and mark its header
    as a record that is not read at session start.
 2. Write the new `season.md` from `templates/personal/season.md`. Carry forward only what passes the

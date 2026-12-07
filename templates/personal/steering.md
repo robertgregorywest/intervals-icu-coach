@@ -1,6 +1,6 @@
 # Steering
 
-This layer is **yours** and **gitignored**. An empty steering file is fine.
+This layer is **yours**: it lives in your Personal repo, not the public one. An empty steering file is fine.
 
 Before editing, read `context-files.md` in the `coaching-session` skill.
 

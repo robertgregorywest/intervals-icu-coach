@@ -11,7 +11,8 @@ write later fails to push. Before reading any file in it, run
 git -C <repo root>/docs/personal pull --ff-only
 ```
 
-and read its output. If it fails (diverged history, uncommitted changes, no network), stop and tell
+and read its output. A Personal repo with no upstream (`git -C <repo root>/docs/personal rev-parse
+@{u}` fails) is local-only by choice: skip the pull and say so once. If the pull fails (diverged history, uncommitted changes, no network), stop and tell
 the athlete before reading the files; don't coach off a copy that may be stale.
 
 Once per conversation: a skill handed off from another that already synced skips it.

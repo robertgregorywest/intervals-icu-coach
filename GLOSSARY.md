@@ -291,6 +291,14 @@ _Avoid_: plan, periodisation (alone)
 The running record of coaching sessions: what was decided, open threads, and how far execution has been reviewed.
 _Avoid_: journal, notes
 
+**Personal repo**:
+One athlete's private repo holding their Steering, Season, Coaching log and records. One per athlete, shared by every Install of theirs.
+_Avoid_: personal folder, docs/personal (that is where it is checked out, not what it is)
+
+**Install**:
+One clone of intervals-icu-coach on one machine, bound to one Personal repo.
+_Avoid_: setup, environment
+
 **Review window**:
 The span an execution review covers: from the date the Coaching log was last reviewed through, to today.
 _Avoid_: since last time, recent sessions
