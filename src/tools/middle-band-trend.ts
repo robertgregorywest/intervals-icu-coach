@@ -51,9 +51,9 @@ const getMiddleBandTrendOutputSchema = z.object({
 export const getMiddleBandTrendTool = defineTool({
   name: "get_middle_band_trend",
   description:
-    "Delivered middle-band time (76-106% FTP, tempo through threshold) per " +
-    "Monday-to-Sunday week across a range, with a range total — the weekly " +
-    "watch metric's trend across a block in one call. Each week's row is " +
+    "Delivered middle-band time (76-106% FTP) per Monday-to-Sunday week across " +
+    "a range, with a range total. It is the weekly watch metric (tempo through " +
+    "threshold) traced across a block in one call. Each week's row is " +
     "exactly get_training_week_summary's middleBand for that week: bucketed " +
     "from recorded power streams, each ride against its own FTP (the ride's " +
     "icu_ftp, else the athlete's current), not from icu_zone_times. " +

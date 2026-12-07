@@ -52,7 +52,7 @@ export const writeTrackRunsTool = defineTool({
   name: "write_track_runs",
   description:
     "Write a track session's scored runs onto the activity as Intervals.icu " +
-    "intervals, so they can be seen on the chart and used by Intervals.icu's own " +
+    "intervals. They then show on the chart and feed Intervals.icu's own " +
     "interval tools. Takes the same inputs as compute_track_lap_power and runs the " +
     "same alignment. ONE interval per run — first lap's start to last lap's end — " +
     "not one per lap; the run interval excludes the rolling entry, which is the " +

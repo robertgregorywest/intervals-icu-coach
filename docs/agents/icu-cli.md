@@ -27,7 +27,10 @@ cd <repo root> && \
 - **Request only the streams you need.** Fewer streams means full resolution rather than a stride.
 - **Save the payload to the scratchpad first** when a second pass is likely, then re-pipe from the
   file rather than re-fetching.
-- **`./bin/icu describe` is ~56 KB — grep it for the command you need.**
+- **Find a tool in the index, then read its schema.** `./bin/icu describe` prints one line per
+  tool: name, `r`/`w`/`!` (read-only, idempotent write, destructive) and what it is for. Before your
+  first call to a tool, run `./bin/icu describe <name>` and read its `Returns:` line, so the pipe
+  parses the shape the tool sends.
 
 ## Permission tiers
 

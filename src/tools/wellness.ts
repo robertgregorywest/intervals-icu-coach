@@ -22,8 +22,8 @@ const getWellnessOutputSchema = z
 export const getWellnessTool = defineTool({
   name: "get_wellness",
   description:
-    "Get wellness data for a date range including CTL (fitness), ATL (fatigue), " +
-    "weight, resting HR, HRV, sleep, and subjective metrics (fatigue, mood, motivation). " +
+    "Get daily wellness for a date range: CTL, ATL, weight, resting HR, HRV, sleep and subjective metrics. " +
+    "CTL is fitness, ATL fatigue; subjective metrics include fatigue, mood and motivation. " +
     "Use this to understand training load trends and recovery status. " +
     `Date range max ${MAX_RANGE_DAYS} days, counting both ends; results capped at 'limit' (default 50, max 200). ` +
     "Returns: { total, count, truncated, records: [...] }.",

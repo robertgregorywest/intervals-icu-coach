@@ -92,8 +92,7 @@ const getTrainingWeekSummaryOutputSchema = z.object({
 export const getTrainingWeekSummaryTool = defineTool({
   name: "get_training_week_summary",
   description:
-    "Get a complete training week snapshot in one call: completed activities, " +
-    "wellness/fitness trends (CTL/ATL/TSB), and planned events for the upcoming days. " +
+    "Get a training week snapshot in one call: completed activities, CTL/ATL/TSB trends and upcoming planned events. " +
     "Provide weekStart (Monday) in YYYY-MM-DD; defaults to current week. " +
     "Use this for weekly review or planning the next week. " +
     "Saves the multi-call dance of get_activities + get_wellness + get_events. " +

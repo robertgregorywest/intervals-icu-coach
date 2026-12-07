@@ -12,13 +12,7 @@ Coaching conversation skill for `intervals-icu-coach`. Covers training analysis,
 
 ## Session-start moves (always, in parallel)
 
-**Sync `docs/personal/` first, before anything reads it.** It is its own git repo, written from more than one machine, so a local copy can be behind — and a stale log means a stale `reviewed-through` watermark and missing decisions. Run
-
-```
-git -C <repo root>/docs/personal pull --ff-only
-```
-
-and read its output. If it fails (diverged history, uncommitted changes, no network), stop and tell the athlete before reading the stack; don't coach off a copy that may be stale.
+**Sync `docs/personal/` first, before anything reads it** — follow [docs/agents/personal-sync.md](../../../docs/agents/personal-sync.md).
 
 Then read the coaching context stack, most-durable first; **later layers override earlier ones on conflict**.
 

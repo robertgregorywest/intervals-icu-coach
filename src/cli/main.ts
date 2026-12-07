@@ -42,6 +42,32 @@ function nearestTools(command: string, tools: readonly ToolDef[]): string[] {
     .map((t) => t.name);
 }
 
+// Bare `describe` is the index: one line per Tool, enough to pick one, at
+// about a tenth of the full catalogue's size. The schema is a second call,
+// `describe <name>`, made only for the Tools actually used.
+export const MAX_INDEX_LINE = 160;
+
+const INDEX_KEY =
+  "# r read-only · w write, idempotent · ! destructive, needs --yes. " +
+  "`icu describe <name>` for a tool's schema and Returns.";
+
+function mark(t: ToolDef): string {
+  if (t.annotations.readOnlyHint) return "r";
+  return t.annotations.destructiveHint ? "!" : "w";
+}
+
+/** The description's first sentence: what the Tool is for, without the contract. */
+function summary(description: string): string {
+  return description.split(/(?<=\.)\s/, 1)[0]!;
+}
+
+function indexLines(tools: readonly ToolDef[]): string {
+  return [
+    INDEX_KEY,
+    ...tools.map((t) => `${t.name} ${mark(t)} ${summary(t.description)}`),
+  ].join("\n");
+}
+
 /** `tools` is the registry's `TOOLS` in production; tests pass a stub registry. */
 export async function runCli(
   argv: string[],
@@ -57,6 +83,7 @@ export async function runCli(
       file: { type: "string" },
       yes: { type: "boolean", default: false },
       help: { type: "boolean", default: false },
+      all: { type: "boolean", default: false },
     },
     strict: false,
   });
@@ -64,9 +91,10 @@ export async function runCli(
   if (values.help || positionals[0] === "help") {
     io.stdout(
       "Usage: icu <command> [--json <json>] [--file <path>] [--yes]\n" +
-        "       icu describe [<name...>]\n\n" +
-        "Run `icu describe` to get the full tool catalogue with input schemas.\n" +
-        "Run `icu describe <name>` for a specific tool's schema.\n" +
+        "       icu describe [<name...> | --all]\n\n" +
+        "Run `icu describe` for the tool index: one line per tool.\n" +
+        "Run `icu describe <name>` for one tool's schema and what it returns.\n" +
+        "Run `icu describe --all` for every schema as JSON (large).\n" +
         "Run `icu --help` to show this message."
     );
     io.exit(0);
@@ -77,21 +105,26 @@ export async function runCli(
 
   if (!command) {
     io.stderr(
-      "No command given. Run `icu describe` for the tool catalogue or `icu --help` for usage."
+      "No command given. Run `icu describe` for the tool index or `icu --help` for usage."
     );
     io.exit(1);
     return;
   }
 
-  // describe [name...]
+  // describe [name... | --all]
   if (command === "describe") {
     const names = rest.length > 0 ? rest : null;
+
+    if (!names && !values.all) {
+      io.stdout(indexLines(tools));
+      return;
+    }
 
     if (names) {
       const missing = names.filter((n) => !tools.find((t) => t.name === n));
       if (missing.length > 0) {
         io.stderr(
-          `Unknown tool(s): ${missing.join(", ")}. Run \`icu describe\` for the full list.`
+          `Unknown tool(s): ${missing.join(", ")}. Run \`icu describe\` for the tool index.`
         );
         io.exit(1);
         return;
@@ -117,7 +150,7 @@ export async function runCli(
     const near = nearestTools(command, tools);
     const hint = near.length > 0 ? ` Did you mean: ${near.join(", ")}?` : "";
     io.stderr(
-      `Unknown command: "${command}".${hint} Run \`icu describe\` for the tool catalogue.`
+      `Unknown command: "${command}".${hint} Run \`icu describe\` for the tool index.`
     );
     io.exit(1);
     return;

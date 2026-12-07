@@ -27,7 +27,7 @@ export function stubTools() {
 
   const readTool = defineTool({
     name: "read_thing",
-    description: "Reads a thing.",
+    description: "Reads a thing. Dates are ISO.",
     schema: z.object({
       date: z
         .string()

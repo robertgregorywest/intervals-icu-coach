@@ -168,9 +168,8 @@ const compareTrackSessionsOutputSchema = z.object({
 export const listTrackSessionsTool = defineTool({
   name: "list_track_sessions",
   description:
-    "List the tracked track-session records — every timed session on file, " +
-    "with its date, event, gear and each scored run's lap count, distance and " +
-    "time. Records hold the lap-timer splits and the measurement basis; " +
+    "List every track-session record on file: date, event, gear and each " +
+    "scored run's lap count, distance and time. Records hold the lap-timer splits and the measurement basis; " +
     "everything else is derived on read. Reads local files, not Intervals.icu, " +
     "so it returns an empty list plus the directory it searched when the " +
     "athlete keeps no records. Returns: { directory, sessions: [{ id, date, " +
@@ -185,8 +184,8 @@ export const listTrackSessionsTool = defineTool({
 export const getTrackSessionTool = defineTool({
   name: "get_track_session",
   description:
-    "Read one track-session record and everything its timed splits imply: per " +
-    "lap the split, cumulative time, speed and the cadence the gear demands; " +
+    "Read one track-session record and everything its timed splits imply. Per " +
+    "lap: the split, cumulative time, speed and the cadence the gear demands; " +
     "per run the flying-portion aggregates (a gate or standing lap is reported " +
     "in full and excluded from every average), the opening and closing segment " +
     "times and speeds, the decline — (v_close/v_open)^3 - 1, a power ratio " +

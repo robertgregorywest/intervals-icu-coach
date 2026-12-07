@@ -144,7 +144,7 @@ export const scheduleLibraryWorkoutTool = defineTool({
   name: "schedule_library_workout",
   description:
     "Schedule a saved library workout onto the calendar, copying its description " +
-    "verbatim — prose, steps and template trailer — so nothing is lost. " +
+    "verbatim. Prose, steps and template trailer all carry over, so nothing is lost. " +
     "Prefer this to re-expressing a library item as create_workout steps. " +
     "Idempotent on externalId — same externalId upserts the existing event. " +
     "Returns: { success: true, created: N, events: [...] }.",

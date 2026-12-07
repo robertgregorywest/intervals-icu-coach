@@ -11,6 +11,9 @@ asked you directly.
 
 ## Session-start moves
 
+Sync `docs/personal/` before reading anything in it — follow `docs/agents/personal-sync.md` (from
+the project root); skip it if a `coaching-session` in this conversation already synced.
+
 Read `docs/agents/icu-cli.md` (from the project root) before your first CLI call — working
 directory, piping, `describe`. You run at its **Build** tier — or **Build, replacing an event**
 when the athlete has agreed in this conversation that the session replaces a planned one.

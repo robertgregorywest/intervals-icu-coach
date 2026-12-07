@@ -68,9 +68,10 @@ export const getSubmaxFatigueTestsTool = defineTool({
   name: "get_submax_fatigue_tests",
   description:
     "The submaximal fatigue tests (SFT) Intervals.icu detected across a date " +
-    "range — fixed power for a few minutes, read as end-of-test HR — one row " +
-    `per non-ignored test on ${SFT_SPORT_TYPE_LIST}, oldest first, from one ` +
-    "activity-list read (no streams). Ignored tests give no row and are " +
+    "range, one row per test, oldest first. An SFT is fixed power for a few " +
+    "minutes, read as end-of-test HR. Rows cover non-ignored tests on " +
+    `${SFT_SPORT_TYPE_LIST}, from one activity-list read (no streams). ` +
+    "Ignored tests give no row and are " +
     "counted in summary.ignored. finalBpm is mean HR over the test's last " +
     "minute. efficiencyFactor is averageWatts / finalBpm, not the ride's " +
     "icu_efficiency_factor. hrrc null means Intervals.icu saw too little HR " +

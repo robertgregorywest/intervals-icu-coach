@@ -94,7 +94,8 @@ const getCoachingContextOutputSchema = z.object({
 export const getCoachingContextTool = defineTool({
   name: "get_coaching_context",
   description:
-    "Get a single snapshot of the athlete's current coaching state — profile " +
+    "Get one snapshot of the athlete's current coaching state: profile, " +
+    "fitness, wellness trend, MAP and MAP zones. It holds the profile " +
     "(FTP, LTHR, max/resting HR, weight, HR/pace zones), today's fitness " +
     "(CTL, ATL, TSB, ramp rate), a wellness trend (default 7d, max 30d) " +
     "with subjective metrics (fatigue, soreness, motivation, mood, sleep), " +

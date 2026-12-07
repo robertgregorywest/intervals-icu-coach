@@ -27,7 +27,7 @@ describe("createMcpServer", () => {
     expect(listed.map((t) => t.name)).toEqual(["read_thing", "delete_thing"]);
     const [read, write] = listed;
 
-    expect(read.description).toBe("Reads a thing.");
+    expect(read.description).toBe("Reads a thing. Dates are ISO.");
     expect(read.annotations).toMatchObject(tools[0].annotations);
     expect(Object.keys(read.inputSchema.properties ?? {})).toEqual(["date"]);
     expect(Object.keys(read.outputSchema?.properties ?? {})).toEqual(["date"]);

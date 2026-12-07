@@ -188,8 +188,8 @@ const getActivityLapsOutputSchema = z.object({
 export const getActivityLapsTool = defineTool({
   name: "get_activity_laps",
   description:
-    "Get the laps the recording device wrote (decoded from the original FIT upload) — the recorded execution, " +
-    "not Intervals.icu's derived icu_intervals. Use this to read a race, time trial or benchmark effort, " +
+    "Get the laps the recording device wrote, decoded from the original FIT upload. " +
+    "This is the recorded execution, not Intervals.icu's derived icu_intervals. Use this to read a race, time trial or benchmark effort, " +
     "where no planned event exists for compare_planned_vs_actual. " +
     "Per lap: startSeconds (offset from first lap), elapsedSeconds, timerSeconds, distanceMeters, " +
     "avgWatts, npWatts, maxWatts, avgHr, maxHr, avgCadence. " +

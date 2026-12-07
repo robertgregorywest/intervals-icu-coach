@@ -73,9 +73,9 @@ const computeTrackLapPowerOutputSchema = z.object({
 export const computeTrackLapPowerTool = defineTool({
   name: "compute_track_lap_power",
   description:
-    "Join a track lap-timer export to the activity's streams and return per-lap " +
-    "power, cadence and heart rate for each scored run, with the rolling entry " +
-    "excluded. Alignment is fitted by matching recorded cadence to the cadence each " +
+    "Join a track lap-timer export to the activity's streams for per-lap power, " +
+    "cadence and heart rate on each scored run. The rolling entry is excluded. " +
+    "Alignment is fitted by matching recorded cadence to the cadence each " +
     "lap time implies, so every run reports its fit residual (rpm), the offset " +
     "interval the fit cannot separate, and a verdict — a weak or ambiguous " +
     "alignment withholds per-lap readings rather than returning plausible fiction. " +

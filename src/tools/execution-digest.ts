@@ -141,8 +141,8 @@ const getExecutionDigestOutputSchema = z.object({
 export const getExecutionDigestTool = defineTool({
   name: "get_execution_digest",
   description:
-    "The execution review for a coaching window, computed in one call: which " +
-    "key sessions the window held, how much of the prescribed dose landed, and " +
+    "The execution review for a coaching window, computed in one call. " +
+    "It returns which key sessions the window held, how much of the prescribed dose landed, and " +
     "each session's outcome with the work steps behind it. Runs both lenses — " +
     "compare_intensity_distribution over the window and compare_planned_vs_actual " +
     "per key session — and returns only what a coach reads. " +

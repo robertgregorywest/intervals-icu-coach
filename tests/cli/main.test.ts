@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createServices } from "../../src/index.js";
-import { runCli, type CliIO } from "../../src/cli/main.js";
+import { MAX_INDEX_LINE, runCli, type CliIO } from "../../src/cli/main.js";
 import { evalServicesOptions, recordingFetch } from "../../src/cassette.js";
 import { TOOLS } from "../../src/registry.js";
 import { STUB_SERVICES, stubTools } from "../helpers/stub-tools.js";
@@ -38,10 +38,24 @@ function makeIO(isTTY = false): CliIO & {
 const SERVICES = () => STUB_SERVICES;
 
 describe("CLI describe command", () => {
-  it("emits every tool and no instructions when called with no names", async () => {
+  it("prints the index with no names: a key, then name, mark and first sentence per tool", async () => {
     const { tools } = stubTools();
     const io = makeIO();
     await runCli(["describe"], tools, SERVICES, io);
+
+    expect(io.exitCode).toBeNull();
+    const [key, ...lines] = io.outLines[0]!.split("\n");
+    expect(key).toMatch(/^# /);
+    expect(lines).toEqual([
+      "read_thing r Reads a thing.",
+      "delete_thing ! Deletes a thing.",
+    ]);
+  });
+
+  it("--all emits every tool's schema and no instructions", async () => {
+    const { tools } = stubTools();
+    const io = makeIO();
+    await runCli(["describe", "--all"], tools, SERVICES, io);
 
     expect(io.exitCode).toBeNull();
     expect(io.outLines).toHaveLength(1);
@@ -72,7 +86,7 @@ describe("CLI describe command", () => {
 
     const [t] = JSON.parse(io.outLines[0]).tools;
     expect(t.name).toBe("read_thing");
-    expect(t.description).toBe("Reads a thing.");
+    expect(t.description).toBe("Reads a thing. Dates are ISO.");
     expect(t.annotations).toEqual(tools[0].annotations);
     expect(t.inputSchema.type).toBe("object");
     expect(Object.keys(t.inputSchema.properties)).toEqual(["date"]);
@@ -117,7 +131,7 @@ describe("CLI describe command", () => {
   // throws for the whole catalogue.
   it("describes every registered Tool", async () => {
     const io = makeIO();
-    await runCli(["describe"], TOOLS, SERVICES, io);
+    await runCli(["describe", "--all"], TOOLS, SERVICES, io);
 
     expect(io.exitCode).toBeNull();
     const doc = JSON.parse(io.outLines[0]);
@@ -125,6 +139,22 @@ describe("CLI describe command", () => {
       TOOLS.map((t) => t.name)
     );
   });
+});
+
+// The index is only cheap while each line stays one short sentence. A Tool
+// whose description opens with a long sentence fails here: tighten it.
+describe("the describe index", () => {
+  it.each(TOOLS.map((t) => t.name))(
+    "%s fits on one index line",
+    async (name) => {
+      const io = makeIO();
+      await runCli(["describe"], TOOLS, SERVICES, io);
+      const line = io.outLines[0]!.split("\n").find((l) =>
+        l.startsWith(`${name} `)
+      );
+      expect(line!.length).toBeLessThanOrEqual(MAX_INDEX_LINE);
+    }
+  );
 });
 
 describe("CLI tool invocation", () => {
