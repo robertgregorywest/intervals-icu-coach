@@ -1,26 +1,72 @@
 # intervals-icu-coach
 
-An MCP server, CLI and set of coaching skills for your [Intervals.icu](https://intervals.icu) training data. The MCP server works with Claude Desktop and other MCP-compatible clients; the CLI and skills power a coach mode in Claude Code.
+An MCP server, CLI and set of coaching skills for your [Intervals.icu](https://intervals.icu) training data. The MCP server works with Claude Desktop and other MCP-compatible clients; the CLI and skills power a coach mode in Claude Code, which is the recommended way to use it.
 
 ## Features
 
 - **34 tools** covering activities, calendar events, fitness metrics, power curves, workout creation, a managed workout library, wellness, analysis, weekly summaries, planned-vs-actual session verification, intensity-distribution comparison, a one-call execution review, load forecasting, a power-profile report, track lap-split alignment, sensorless track speed and timed session records, and a one-call coaching snapshot
 - **Structured workout creation**: build interval sessions on your Intervals.icu calendar using the native workout text syntax
 - **Workout library as tracked files**: curated workouts live as Markdown templates in `templates/workouts/`, written in %MAP / %FTP. One command renders them at your current test values and reconciles your Intervals.icu library, so absolute watts follow your fitness.
-- **Coach mode** (Claude Code, from a clone): repo skills carry the coaching logic — `coaching-philosophy` (durable principles, tracked in git), `coaching-session`, `plan-workout` and `plan-strength-training`. Personalise with `steering.md` and `season.md` in your private Personal repo (`docs/personal/`) — steering overrides win on conflict. Athlete state (FTP, zones, fitness) comes from the `get_coaching_context` tool — always fresh, no files to maintain.
+- **Coach mode** (Claude Code, from a clone; the recommended setup, see [Quick Start](#quick-start)): repo skills carry the coaching logic — `coaching-philosophy` (durable principles, tracked in git), `coaching-session`, `plan-workout` and `plan-strength-training`. Personalise with `steering.md` and `season.md` in your private Personal repo (`docs/personal/`) — steering overrides win on conflict. Athlete state (FTP, zones, fitness) comes from the `get_coaching_context` tool — always fresh, no files to maintain.
 - **Analysis tools**: aerobic decoupling, interval comparison, power curves, and fitness trends
 
 ## Quick Start
 
-### One-Click Install (Claude Desktop)
+There are two ways to use intervals-icu-coach. Both have the same 34 tools. They differ in what sits on top of the tools.
+
+|                                                                                                 | **Coach mode: a local clone with Claude Code** (recommended)                 | **One-click `.mcpb` in Claude Desktop** |
+| ----------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- | --------------------------------------- |
+| Intervals.icu tools                                                                             | ✅ all 34, through the `./bin/icu` CLI                                       | ✅ all 34, as MCP tools                 |
+| Coaching skills (`coaching-session`, `plan-workout`, `plan-strength-training`, `ride-analysis`) | ✅                                                                           | ❌ you prompt the tools yourself        |
+| Coaching philosophy applied to every decision                                                   | ✅ `coaching-philosophy` skill                                               | ❌                                      |
+| Memory between sessions: steering, season plan, coaching log, track records                     | ✅ your private **Personal repo**, synced across machines with git           | ❌ each chat starts from nothing        |
+| Your own workout templates in `templates/workouts/`                                             | ✅ edit, add, sync                                                           | Only the bundled ones                   |
+| Updates                                                                                         | `git pull`: the CLI runs from source, with no server to rebuild or reconnect | Download and install a new release      |
+| Needs                                                                                           | Node.js 20+, git, Claude Code                                                | Claude Desktop only                     |
+
+### Recommended: coach mode from a local clone
+
+The `.mcpb` gives Claude access to your data. Coach mode makes Claude act as your coach. In coach mode, Claude Code skills hold the coaching logic. They reach Intervals.icu through the repo's CLI, `./bin/icu`, which runs the same tools as the MCP server straight from source. They also read and write your own files, so each session builds on the last:
+
+- **`/coaching-session`** reviews load, fatigue and execution against your season plan, plans the week or block, and records what was decided in your coaching log.
+- **`plan-workout`** and **`plan-strength-training`** build sessions and put them on your calendar. They reuse your workout library when a session fits, and they follow the coaching philosophy and your steering.
+- **`ride-analysis`** runs a quantitative deep-dive across activities: raw streams, matched-window comparisons, decoupling and CP/W′ fits. It works with files and scripts on your machine, which needs the CLI and cannot run in a chat with MCP only.
+- **Your Personal repo** is a private git repo checked out at `docs/personal/`. It holds your steering (your own overrides of the philosophy), your season plan, the coaching log and your track records. It is yours, versioned, and the same on every machine you coach from.
+
+To set it up, clone the repo and start Claude Code in it:
+
+```bash
+git clone https://github.com/robertgregorywest/intervals-icu-coach.git
+cd intervals-icu-coach
+claude                 # run Claude Code from the repo root
+```
+
+Then run **`/setup-coaching`**. The setup skill takes you from a fresh clone to a working install:
+
+1. Checks that Node.js 20+ is installed, then installs the dependencies.
+2. Has you put your Intervals.icu API key in `.env` (you type it in the file, never in the chat). It checks the key by fetching your athlete profile.
+3. Sets up your Personal repo at `docs/personal/`:
+   - **New athlete**: creates the repo, with a private GitHub remote through `gh`, a URL you give, or local-only.
+   - **New machine**: clones the Personal repo you already have.
+   - **Existing folder**: adopts a `docs/personal/` folder that is not yet a git repo.
+4. Offers to pull the latest version of this repo if your clone is behind.
+5. Optionally syncs the workout library to your Intervals.icu account, at the MAP and FTP from your latest tests. It shows a dry run first.
+
+Each step checks before it acts. If a setup stops partway, run it again and it picks up where it stopped. Once you are set up, running it again works as a health check. It never changes your files or git history without asking. It reports problems such as uncommitted changes, a missing remote or a failed pull, gives the command that fixes each one, and leaves the fix to you.
+
+Then start coaching with **`/coaching-session`**. On its first run it writes your season plan with you.
+
+### Alternative: one-click install (Claude Desktop)
+
+Use this for the tools without the coaching layer, or when you don't want a local clone.
 
 1. Download the latest `.mcpb` file from [Releases](https://github.com/robertgregorywest/intervals-icu-coach/releases)
-2. Double-click the `.mcpb` file — Claude Desktop will open and prompt you to install
+2. Double-click the `.mcpb` file. Claude Desktop opens and prompts you to install.
 3. Enter your Intervals.icu API key when prompted (find it under **Settings → API**)
 
 No Node.js installation required. Claude Desktop bundles its own runtime.
 
-### Manual Configuration (Claude Desktop)
+### Manual MCP configuration (Claude Desktop or other MCP clients)
 
 Requires **Node.js 20+**.
 
@@ -94,15 +140,7 @@ Requires **Node.js 20+**.
 
 ## Coach mode
 
-The MCP server covers the Intervals.icu interaction — the tools above, in any MCP client. Coach mode is the layer above it: Claude Code skills (`coaching-session`, `plan-workout`, `plan-strength-training` and the forked skills they delegate to) that reach Intervals.icu through the repo's `./bin/icu` CLI and read and write your personal files in `docs/personal/`. They need the repo itself, so coach mode means working from a clone:
-
-```bash
-git clone https://github.com/robertgregorywest/intervals-icu-coach.git
-cd intervals-icu-coach
-claude                 # run Claude Code from the repo root
-```
-
-Then run `/setup-coaching`. It installs dependencies, has you put your Intervals.icu API key in `.env`, and sets up your **Personal repo** — a private git repo checked out at `docs/personal/` that holds your steering, season, coaching log and records. Starting out, it creates one (with a private GitHub remote via `gh`, a URL you give, or local-only); on a new machine, it clones yours. Run it again any time as a health check. Then start a session with `/coaching-session`.
+The MCP server covers the Intervals.icu interaction: the tools above, in any MCP client. Coach mode is the layer above it. To set it up from a clone with `/setup-coaching`, see [Quick Start](#recommended-coach-mode-from-a-local-clone).
 
 Coach mode is a four-tier context stack — most-durable first, later tiers override earlier ones on conflict — none of which require restarting the server:
 
