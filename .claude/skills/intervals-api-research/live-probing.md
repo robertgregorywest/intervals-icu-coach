@@ -2,17 +2,17 @@
 
 Three escalating probe styles. Pick the lightest that answers the question.
 
-## 1. Existing MCP tool (cheapest — when wrapped)
+## 1. Existing tool via `./bin/icu` (cheapest — when wrapped)
 
-If the endpoint is already wrapped by a `mcp__intervals-icu__*` tool, call it directly with realistic args and inspect the JSON. Examples worth knowing:
+If the endpoint is already wrapped by a tool, call it through `./bin/icu` with realistic args — see `docs/agents/icu-cli.md` (from the project root) for the working directory, `describe` and the **Read-only** tier. Here the shape is the point, so save the full payload to the scratchpad and inspect it with `jq` rather than reducing it in the pipe. Examples worth knowing:
 
-- `mcp__intervals-icu__get_activities` — recent activities list shape.
-- `mcp__intervals-icu__get_activity` — full activity detail with all metric fields.
-- `mcp__intervals-icu__get_activity_streams` — stream payload shape (sparse arrays, nullables).
-- `mcp__intervals-icu__get_athlete` — athlete profile, zones, custom items.
-- `mcp__intervals-icu__get_events` / `get_event` — calendar event shape including `external_id`, `description`, workout-text rendering.
-- `mcp__intervals-icu__get_wellness` — daily wellness records (which fields are nullable when not logged).
-- `mcp__intervals-icu__list_workout_library` / `get_workout_library_item` — folder tree + saved-workout shape.
+- `get_activities` — recent activities list shape.
+- `get_activity` — full activity detail with all metric fields.
+- `get_activity_streams` — stream payload shape (sparse arrays, nullables).
+- `get_athlete` — athlete profile, zones, custom items.
+- `get_events` / `get_event` — calendar event shape including `external_id`, `description`, workout-text rendering.
+- `get_wellness` — daily wellness records (which fields are nullable when not logged).
+- `list_workout_library` / `get_workout_library_item` — folder tree + saved-workout shape.
 
 Inspect output for: nullable fields, casing (`activity_id` vs `id`), array-vs-object containers, fields that disappear when empty.
 

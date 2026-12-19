@@ -24,9 +24,9 @@ This applies to:
 About to touch Intervals.icu API surface
     │
     ▼
-Is the endpoint already wrapped by an MCP tool?
+Is the endpoint already wrapped by a tool?
     │
-    ├── Yes → Call the MCP tool (mcp__intervals-icu__*) with realistic args.
+    ├── Yes → Call it through ./bin/icu with realistic args.
     │         Inspect the JSON. Note nullable fields, casing, array vs. object.
     │
     └── No  → Probe directly. Pick the lightest:
@@ -36,7 +36,7 @@ Is the endpoint already wrapped by an MCP tool?
               See live-probing.md for templates.
 ```
 
-After probing, paste the real response (trimmed) into the PR description or commit body so the next person can audit the shape you coded against.
+After probing, paste the real response (trimmed) into the commit body so the next person can audit the shape you coded against.
 
 ## What you must not do
 
