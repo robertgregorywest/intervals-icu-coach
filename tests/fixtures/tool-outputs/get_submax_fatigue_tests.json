@@ -25,6 +25,7 @@
         "invalidReasons": ["power 4.3% under target (limit 2%)"],
         "baseline": {
           "count": 0,
+          "targets": [],
           "meanBpm": null,
           "sdBpm": null
         },
@@ -39,6 +40,7 @@
       "indoor": 0,
       "trendBpmPerWeek": null,
       "trendTarget": null,
+      "trendTargets": [],
       "trendTests": 0,
       "trendNote": "No valid tests in range; 4 needed."
     }

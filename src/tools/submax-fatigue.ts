@@ -8,6 +8,7 @@ import {
   SFT_MAX_CV,
   SFT_POWER_TOLERANCE_PCT,
   SFT_SPORT_TYPE_LIST,
+  SFT_TARGET_GROUP_PCT,
   SFT_TREND_MIN_TESTS,
 } from "../services/analysis/index.js";
 
@@ -45,6 +46,7 @@ const getSubmaxFatigueTestsOutputSchema = z.object({
       invalidReasons: z.array(z.string()),
       baseline: z.object({
         count: z.number(),
+        targets: z.array(z.number()),
         meanBpm: z.number().nullable(),
         sdBpm: z.number().nullable(),
       }),
@@ -59,6 +61,7 @@ const getSubmaxFatigueTestsOutputSchema = z.object({
     indoor: z.number(),
     trendBpmPerWeek: z.number().nullable(),
     trendTarget: z.number().nullable(),
+    trendTargets: z.array(z.number()),
     trendTests: z.number(),
     trendNote: z.string().optional(),
   }),
@@ -83,23 +86,29 @@ export const getSubmaxFatigueTestsTool = defineTool({
     "or a trainer ride. valid means comparable with the series: outdoor, a " +
     "power (not pace) test, " +
     `average power within ${SFT_POWER_TOLERANCE_PCT}% of target and CV ≤ ` +
-    `${SFT_MAX_CV}; invalidReasons says which failed. baseline is the valid ` +
-    `tests at the same target from ${SFT_BASELINE_DAYS} days before the test ` +
-    "to the day before (meanBpm, sample sdBpm); deviationBpm is finalBpm − " +
+    `${SFT_MAX_CV}; invalidReasons says which failed. Targets within ` +
+    `${SFT_TARGET_GROUP_PCT}% of each other share a series, so a small ` +
+    "change to the athlete's SFT setting (299 vs 300 W) does not split it; " +
+    "each row keeps its own target. baseline is the valid tests at targets " +
+    `within ${SFT_TARGET_GROUP_PCT}% of the test's from ${SFT_BASELINE_DAYS} ` +
+    "days before the test to the day before (targets lists which; meanBpm, " +
+    "sample sdBpm); deviationBpm is finalBpm − " +
     "meanBpm, null with a deviationNote when the test is invalid or the " +
     `baseline holds fewer than ${SFT_BASELINE_MIN_TESTS} tests. No flag ` +
     "threshold is applied — reading a deviation is coaching. " +
     "summary.trendBpmPerWeek is a Theil–Sen slope (median of pairwise " +
-    "slopes) of finalBpm against date over the valid in-range tests at the " +
-    `latest valid test's target (trendTarget), null with a note below ` +
-    `${SFT_TREND_MIN_TESTS} tests; a note also appears when the range spans ` +
-    "more than one target. " +
+    "slopes) of finalBpm against date over the valid in-range tests at " +
+    `targets within ${SFT_TARGET_GROUP_PCT}% of the latest valid test's ` +
+    "(trendTarget; trendTargets lists those fitted), null with a note below " +
+    `${SFT_TREND_MIN_TESTS} tests; a note also counts valid tests left out ` +
+    "at targets further off. " +
     "Returns: { oldest, newest, lookbackFrom, tests: [{ date, activityId, " +
     "target, averageWatts, cv, finalBpm, efficiencyFactor, hrrc, rpe, " +
     "tteMins, averageTemp, " +
-    "indoor, valid, invalidReasons, baseline: { count, meanBpm, sdBpm }, " +
+    "indoor, valid, invalidReasons, baseline: { count, targets, meanBpm, sdBpm }, " +
     "deviationBpm, deviationNote? }], summary: { count, valid, ignored, " +
-    "indoor, trendBpmPerWeek, trendTarget, trendTests, trendNote? } }.",
+    "indoor, trendBpmPerWeek, trendTarget, trendTargets, trendTests, " +
+    "trendNote? } }.",
   schema: getSubmaxFatigueTestsSchema,
   annotations: READ_ONLY,
   outputSchema: getSubmaxFatigueTestsOutputSchema,

@@ -104,7 +104,7 @@ describe("getSubmaxFatigueTests", () => {
         indoor: false,
         valid: false,
         invalidReasons: ["power 4.3% under target (limit 2%)"],
-        baseline: { count: 0, meanBpm: null, sdBpm: null },
+        baseline: { count: 0, targets: [], meanBpm: null, sdBpm: null },
         deviationBpm: null,
         deviationNote: expect.any(String),
       },
@@ -229,7 +229,12 @@ describe("getSubmaxFatigueTests", () => {
       }
       expect(tests[6].baseline.count).toBe(6);
       expect(tests[6].deviationBpm).toBe(-3);
-      expect(tests[8].baseline).toEqual({ count: 8, meanBpm: 154.1, sdBpm: 2 });
+      expect(tests[8].baseline).toEqual({
+        count: 8,
+        targets: [300],
+        meanBpm: 154.1,
+        sdBpm: 2,
+      });
       expect(tests[8].deviationBpm).toBe(3.9);
       expect(tests[8].deviationNote).toBeUndefined();
     });
@@ -273,6 +278,46 @@ describe("getSubmaxFatigueTests", () => {
         "2026-11-29"
       );
       expect(tests[0].baseline).toMatchObject({ count: 1, meanBpm: 151 });
+    });
+
+    it("groups targets within 2% and names them", async () => {
+      // The live drift: a 300 W series, then the setting moved to 299 W.
+      const { analysis } = analysisOver([
+        ride("2026-11-20", { target: 294, average_watts: 294, final_bpm: 140 }),
+        ride("2026-11-21", { final_bpm: 150 }),
+        ride("2026-11-22", { final_bpm: 152 }),
+        ride("2026-11-29", { target: 299, average_watts: 299 }),
+      ]);
+      const { tests } = await analysis.getSubmaxFatigueTests(
+        "2026-11-29",
+        "2026-11-29"
+      );
+      expect(tests[0].target).toBe(299);
+      // 294 is 1.67% under 299: inside the group, though 2% from 300.
+      expect(tests[0].baseline).toMatchObject({
+        count: 3,
+        targets: [294, 300],
+        meanBpm: 147.3,
+      });
+    });
+
+    it("leaves out a target just over 2% away", async () => {
+      // 6 W is exactly 2% of 300 (in); 7 W is not.
+      const { analysis } = analysisOver([
+        ride("2026-11-20", { target: 293, average_watts: 293 }),
+        ride("2026-11-21", { target: 294, average_watts: 294 }),
+        ride("2026-11-22", { target: 307, average_watts: 307 }),
+        ride("2026-11-23", { target: 306, average_watts: 306 }),
+        ride("2026-11-29", {}),
+      ]);
+      const { tests } = await analysis.getSubmaxFatigueTests(
+        "2026-11-29",
+        "2026-11-29"
+      );
+      expect(tests[0].baseline).toMatchObject({
+        count: 2,
+        targets: [294, 306],
+      });
     });
 
     it("gives the same deviations from a range that starts mid-series", async () => {
@@ -321,6 +366,7 @@ describe("getSubmaxFatigueTests", () => {
       expect(summary).toMatchObject({
         trendBpmPerWeek: -1,
         trendTarget: 300,
+        trendTargets: [300],
         trendTests: 5,
       });
       expect(summary.trendNote).toBeUndefined();
@@ -337,7 +383,25 @@ describe("getSubmaxFatigueTests", () => {
       expect(summary.trendNote).toMatch(/4 needed/);
     });
 
-    it("fits the latest target only and notes the others", async () => {
+    it("fits one series across a 1 W setting change", async () => {
+      const { analysis } = analysisOver([
+        ...series().slice(0, 4),
+        ride("2026-11-30", { target: 299, average_watts: 299, final_bpm: 150 }),
+      ]);
+      const { summary } = await analysis.getSubmaxFatigueTests(
+        "2026-11-16",
+        "2026-11-30"
+      );
+      expect(summary).toMatchObject({
+        trendTarget: 299,
+        trendTargets: [299, 300],
+        trendTests: 5,
+      });
+      expect(summary.trendBpmPerWeek).not.toBeNull();
+      expect(summary.trendNote).toBeUndefined();
+    });
+
+    it("fits the latest target group only and notes the others", async () => {
       const { analysis } = analysisOver([
         ride("2026-11-02", { target: 280, average_watts: 280 }),
         ride("2026-11-05", { cv: 12 }),
@@ -351,10 +415,13 @@ describe("getSubmaxFatigueTests", () => {
         count: 6,
         valid: 5,
         trendTarget: 300,
+        trendTargets: [300],
         trendTests: 4,
       });
       expect(summary.trendBpmPerWeek).not.toBeNull();
-      expect(summary.trendNote).toMatch(/more than one target/);
+      expect(summary.trendNote).toMatch(
+        /1 valid test\(s\) at targets more than 2% from 300 W left out/
+      );
     });
   });
 

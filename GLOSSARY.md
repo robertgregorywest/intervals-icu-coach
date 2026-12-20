@@ -151,7 +151,7 @@ A fixed power held for a few minutes inside an easy ride — 300 W × 3 min in t
 _Avoid_: sub-maximal test, HR test, fatigue test (alone)
 
 **SFT baseline**:
-The valid SFTs at the same target from 28 days before a test to the day before it. A test is valid — comparable with the series — when it is outdoor, detected by power, within 2% of its target power and at CV ≤ 10.
+The valid SFTs at the same target from 28 days before a test to the day before it. Targets within 2% of each other count as the same — Intervals.icu groups them too — so a 1 W change to the SFT setting (299 vs 300 W) doesn't split the series; the SFT trend groups the same way around the latest valid test's target. A test is valid — comparable with the series — when it is outdoor, detected by power, within 2% of its target power and at CV ≤ 10.
 _Avoid_: average HR, norm
 
 ## Workout library

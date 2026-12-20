@@ -36,6 +36,15 @@ export const SFT_POWER_TOLERANCE_PCT = 2;
 export const SFT_MAX_CV = 10;
 
 /**
+ * Tests whose targets differ by no more than this share one series, as
+ * Intervals.icu's own reporting groups them: a 1 W change to the athlete's
+ * SFT setting (299 vs 300 W) must not split a baseline or a trend. The same
+ * bar as power-to-target, since a test inside it could have been ridden at
+ * either target.
+ */
+export const SFT_TARGET_GROUP_PCT = SFT_POWER_TOLERANCE_PCT;
+
+/**
  * Longest range accepted: the activity list's cap less the lookback, so the
  * one list fetch, lookback included, stays inside it.
  */
@@ -43,6 +52,8 @@ export const MAX_SFT_RANGE_DAYS = MAX_RANGE_DAYS - SFT_BASELINE_DAYS;
 
 export interface SftBaseline {
   count: number;
+  /** The distinct targets of the tests counted, ascending. */
+  targets: number[];
   meanBpm: number | null;
   /** Sample standard deviation; `null` below two tests. */
   sdBpm: number | null;
@@ -77,8 +88,10 @@ export interface SubmaxFatigueSummary {
   ignored: number;
   indoor: number;
   trendBpmPerWeek: number | null;
-  /** The target the trend is fitted at: the latest valid test's. */
+  /** The target the trend is grouped around: the latest valid test's. */
   trendTarget: number | null;
+  /** The distinct targets of the tests the trend is fitted to, ascending. */
+  trendTargets: number[];
   /** Tests the trend is fitted to. */
   trendTests: number;
   trendNote?: string;
@@ -185,24 +198,40 @@ function toDetected(activity: Activity): Detected {
       indoor,
       valid: invalidReasons.length === 0,
       invalidReasons,
-      baseline: { count: 0, meanBpm: null, sdBpm: null },
+      baseline: { count: 0, targets: [], meanBpm: null, sdBpm: null },
       deviationBpm: null,
     },
   };
 }
 
-/** Baseline: valid same-target tests from 28 days before to the day before. */
+/**
+ * Whether a test at `target` belongs in the series grouped around `anchor`.
+ * Compared in watts × 100, like the power check, so a target exactly on the
+ * limit is not pushed over it by a float division.
+ */
+function inTargetGroup(target: number, anchor: number): boolean {
+  return Math.abs(target - anchor) * 100 <= SFT_TARGET_GROUP_PCT * anchor;
+}
+
+function distinctTargets(rows: SubmaxFatigueTestRow[]): number[] {
+  return [...new Set(rows.map((r) => r.target))].sort((a, b) => a - b);
+}
+
+/**
+ * Baseline: valid tests at the row's target group from 28 days before to the
+ * day before.
+ */
 function attachBaseline(
   row: SubmaxFatigueTestRow,
   valid: SubmaxFatigueTestRow[]
 ): void {
-  const bpms = valid
-    .filter((v) => v.target === row.target)
+  const counted = valid
+    .filter((v) => inTargetGroup(v.target, row.target))
     .filter((v) => {
       const ago = daysBetween(v.date, row.date);
       return ago >= 1 && ago <= SFT_BASELINE_DAYS;
-    })
-    .map((v) => v.finalBpm);
+    });
+  const bpms = counted.map((v) => v.finalBpm);
   const mean = bpms.length ? bpms.reduce((s, b) => s + b, 0) / bpms.length : 0;
   const sd =
     bpms.length >= 2
@@ -212,6 +241,7 @@ function attachBaseline(
       : null;
   row.baseline = {
     count: bpms.length,
+    targets: distinctTargets(counted),
     meanBpm: bpms.length ? round(mean, 1) : null,
     sdBpm: sd === null ? null : round(sd, 1),
   };
@@ -219,7 +249,8 @@ function attachBaseline(
     row.deviationNote = "Invalid test — not compared with its baseline.";
   } else if (bpms.length < SFT_BASELINE_MIN_TESTS) {
     row.deviationNote =
-      `Baseline has ${bpms.length} valid ${row.target} W test(s) in the ` +
+      `Baseline has ${bpms.length} valid test(s) within ` +
+      `${SFT_TARGET_GROUP_PCT}% of ${row.target} W in the ` +
       `${SFT_BASELINE_DAYS} days before; ${SFT_BASELINE_MIN_TESTS} needed.`;
   } else {
     row.deviationBpm = round(row.finalBpm - mean, 1);
@@ -234,24 +265,29 @@ function trend(
   valid: SubmaxFatigueTestRow[]
 ): Pick<
   SubmaxFatigueSummary,
-  "trendBpmPerWeek" | "trendTarget" | "trendTests" | "trendNote"
+  | "trendBpmPerWeek"
+  | "trendTarget"
+  | "trendTargets"
+  | "trendTests"
+  | "trendNote"
 > {
   if (!valid.length) {
     return {
       trendBpmPerWeek: null,
       trendTarget: null,
+      trendTargets: [],
       trendTests: 0,
       trendNote: `No valid tests in range; ${SFT_TREND_MIN_TESTS} needed.`,
     };
   }
   const target = valid[valid.length - 1].target;
-  const series = valid.filter((r) => r.target === target);
+  const series = valid.filter((r) => inTargetGroup(r.target, target));
   const others = valid.length - series.length;
   const notes: string[] = [];
   if (others) {
     notes.push(
-      `Range spans more than one target; ${others} valid test(s) at other ` +
-        `targets left out of the trend.`
+      `${others} valid test(s) at targets more than ` +
+        `${SFT_TARGET_GROUP_PCT}% from ${target} W left out of the trend.`
     );
   }
   const slopes: number[] = [];
@@ -265,7 +301,8 @@ function trend(
   let trendBpmPerWeek: number | null = null;
   if (series.length < SFT_TREND_MIN_TESTS) {
     notes.push(
-      `${series.length} valid ${target} W test(s) in range; ` +
+      `${series.length} valid test(s) within ${SFT_TARGET_GROUP_PCT}% of ` +
+        `${target} W in range; ` +
         `${SFT_TREND_MIN_TESTS} needed for a trend.`
     );
   } else if (!slopes.length) {
@@ -276,6 +313,7 @@ function trend(
   return {
     trendBpmPerWeek,
     trendTarget: target,
+    trendTargets: distinctTargets(series),
     trendTests: series.length,
     ...(notes.length ? { trendNote: notes.join(" ") } : {}),
   };

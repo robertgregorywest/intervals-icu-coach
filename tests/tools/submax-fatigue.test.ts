@@ -23,6 +23,7 @@ describe("get_submax_fatigue_tests tool", () => {
     const text = getSubmaxFatigueTestsTool.description;
     for (const fact of [
       "2%",
+      "within 2% of each other",
       "CV ≤ 10",
       "28 days",
       "fewer than 6",
