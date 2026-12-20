@@ -99,7 +99,6 @@ export function createServices(options: ServicesOptions = {}): IServices {
     prescription,
     workoutParser,
   });
-  const analysis = createActivityAnalysis({ activitiesApi: activities });
   // One source for every FTP and MAP-zone reader, so nothing builds the
   // coaching context to get them.
   const anchors = createAthleteAnchors({
@@ -107,6 +106,10 @@ export function createServices(options: ServicesOptions = {}): IServices {
     map: createMap({ activitiesApi: activities }),
     powerCurvesApi: powerCurves,
     today,
+  });
+  const analysis = createActivityAnalysis({
+    activitiesApi: activities,
+    anchors,
   });
   const workoutScheduling = createWorkoutScheduling({
     eventsApi: events,

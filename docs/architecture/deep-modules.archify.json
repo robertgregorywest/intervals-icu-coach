@@ -7,7 +7,7 @@
     "viewBox": [1540, 940],
     "repository": {
       "url": "https://github.com/robertgregorywest/intervals-icu-coach",
-      "revision": "de6c075d5f93e89b5b89a2c11641dbb512b493f7"
+      "revision": "14ac4faabcdf452c0de6733f61b367812135c8c2"
     },
     "views": [
       {
@@ -19,7 +19,8 @@
           "execreview",
           "trainingload",
           "coaching",
-          "powerprofile"
+          "powerprofile",
+          "analysis"
         ],
         "note": "Every FTP, MAP and zone read goes through one snapshot()."
       },
@@ -184,7 +185,7 @@
       "id": "analysis",
       "type": "backend",
       "label": "Activity analysis",
-      "sublabel": "decoupling and interval comparison",
+      "sublabel": "decoupling, intervals, SFTs",
       "pos": [630, 400],
       "size": [180, 84],
       "sources": [
@@ -519,6 +520,14 @@
       "toSide": "top"
     },
     {
+      "id": "analysis-anchors",
+      "from": "analysis",
+      "to": "anchors",
+      "label": "SFT setting",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
       "id": "analysis-activities",
       "from": "analysis",
       "to": "activities",
@@ -624,7 +633,7 @@
         "Workout scheduling: every calendar write, plus the update_event structure guard",
         "Execution review: step lens, band lens and digest over paired sessions",
         "Training load: week summary, middle-band trend and forecast in one module",
-        "Coaching context, Power profile: read anchors; Track and Activity analysis stand apart"
+        "Coaching context, Power profile, Activity analysis (SFT setting): read anchors; Track stands apart"
       ]
     },
     {

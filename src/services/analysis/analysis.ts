@@ -1,4 +1,5 @@
 import type { IActivitiesApi } from "../activities/index.js";
+import type { IAthleteAnchors } from "../athlete-anchors/index.js";
 import { computeAerobicDecoupling } from "./decoupling.js";
 import type { DecouplingResult } from "./decoupling.js";
 import { compareIntervals } from "./intervals.js";
@@ -22,8 +23,9 @@ export interface IActivityAnalysis {
     options?: IntervalFilterOptions
   ): Promise<CompareIntervalsResult>;
   /**
-   * The submaximal fatigue tests in `oldest..newest`, each against its
-   * baseline, from one activity-list read reaching `SFT_BASELINE_DAYS` earlier.
+   * The submaximal fatigue tests in `oldest..newest`, each judged against
+   * today's Ride SFT setting and its baseline, from one athlete read and one
+   * activity-list read reaching `SFT_BASELINE_DAYS` earlier.
    */
   getSubmaxFatigueTests(
     oldest: string,
@@ -33,13 +35,15 @@ export interface IActivityAnalysis {
 
 export interface ActivityAnalysisDeps {
   activitiesApi: IActivitiesApi;
+  /** The Ride SFT setting rides on the cycling sport settings. */
+  anchors: IAthleteAnchors;
 }
 
 /** The pure analyses in this module, fed from recorded activities. */
 export function createActivityAnalysis(
   deps: ActivityAnalysisDeps
 ): IActivityAnalysis {
-  const { activitiesApi } = deps;
+  const { activitiesApi, anchors } = deps;
   return {
     async getAerobicDecoupling(activityId) {
       const streams = await activitiesApi.getActivityStreams(activityId, [
@@ -69,11 +73,19 @@ export function createActivityAnalysis(
           `Each test's baseline reaches ${SFT_BASELINE_DAYS} days earlier, ` +
           "inside the activity list's own cap.",
       });
-      const activities = await activitiesApi.getActivities(
-        shiftDate(oldest, -SFT_BASELINE_DAYS),
+      const [activities, athlete] = await Promise.all([
+        activitiesApi.getActivities(
+          shiftDate(oldest, -SFT_BASELINE_DAYS),
+          newest
+        ),
+        anchors.getAthleteAnchors(),
+      ]);
+      return readSubmaxFatigueTests(
+        activities,
+        athlete.cycling,
+        oldest,
         newest
       );
-      return readSubmaxFatigueTests(activities, oldest, newest);
     },
   };
 }

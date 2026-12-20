@@ -8,7 +8,6 @@ import {
   SFT_MAX_CV,
   SFT_POWER_TOLERANCE_PCT,
   SFT_SPORT_TYPE_LIST,
-  SFT_TARGET_GROUP_PCT,
   SFT_TREND_MIN_TESTS,
 } from "../services/analysis/index.js";
 
@@ -28,6 +27,7 @@ const getSubmaxFatigueTestsOutputSchema = z.object({
   oldest: z.string(),
   newest: z.string(),
   lookbackFrom: z.string(),
+  benchmark: z.object({ watts: z.number().nullable(), basis: z.string() }),
   tests: z.array(
     z.object({
       date: z.string(),
@@ -46,7 +46,6 @@ const getSubmaxFatigueTestsOutputSchema = z.object({
       invalidReasons: z.array(z.string()),
       baseline: z.object({
         count: z.number(),
-        targets: z.array(z.number()),
         meanBpm: z.number().nullable(),
         sdBpm: z.number().nullable(),
       }),
@@ -60,8 +59,6 @@ const getSubmaxFatigueTestsOutputSchema = z.object({
     ignored: z.number(),
     indoor: z.number(),
     trendBpmPerWeek: z.number().nullable(),
-    trendTarget: z.number().nullable(),
-    trendTargets: z.array(z.number()),
     trendTests: z.number(),
     trendNote: z.string().optional(),
   }),
@@ -73,8 +70,8 @@ export const getSubmaxFatigueTestsTool = defineTool({
     "The submaximal fatigue tests (SFT) Intervals.icu detected across a date " +
     "range, one row per test, oldest first. An SFT is fixed power for a few " +
     "minutes, read as end-of-test HR. Rows cover non-ignored tests on " +
-    `${SFT_SPORT_TYPE_LIST}, from one activity-list read (no streams). ` +
-    "Ignored tests give no row and are " +
+    `${SFT_SPORT_TYPE_LIST}, from one athlete read and one activity-list ` +
+    "read (no streams). Ignored tests give no row and are " +
     "counted in summary.ignored. finalBpm is mean HR over the test's last " +
     "minute. efficiencyFactor is averageWatts / finalBpm, not the ride's " +
     "icu_efficiency_factor. hrrc null means Intervals.icu saw too little HR " +
@@ -83,32 +80,29 @@ export const getSubmaxFatigueTestsTool = defineTool({
     "longer the athlete reckons the target could have been held) are what " +
     "the athlete logged in the test's dialog, null when unlogged. " +
     "averageTemp is the head unit's own sensor, °C. indoor is a VirtualRide " +
-    "or a trainer ride. valid means comparable with the series: outdoor, a " +
-    "power (not pace) test, " +
-    `average power within ${SFT_POWER_TOLERANCE_PCT}% of target and CV ≤ ` +
-    `${SFT_MAX_CV}; invalidReasons says which failed. Targets within ` +
-    `${SFT_TARGET_GROUP_PCT}% of each other share a series, so a small ` +
-    "change to the athlete's SFT setting (299 vs 300 W) does not split it; " +
-    "each row keeps its own target. baseline is the valid tests at targets " +
-    `within ${SFT_TARGET_GROUP_PCT}% of the test's from ${SFT_BASELINE_DAYS} ` +
-    "days before the test to the day before (targets lists which; meanBpm, " +
-    "sample sdBpm); deviationBpm is finalBpm − " +
-    "meanBpm, null with a deviationNote when the test is invalid or the " +
-    `baseline holds fewer than ${SFT_BASELINE_MIN_TESTS} tests. No flag ` +
-    "threshold is applied — reading a deviation is coaching. " +
-    "summary.trendBpmPerWeek is a Theil–Sen slope (median of pairwise " +
-    "slopes) of finalBpm against date over the valid in-range tests at " +
-    `targets within ${SFT_TARGET_GROUP_PCT}% of the latest valid test's ` +
-    "(trendTarget; trendTargets lists those fitted), null with a note below " +
-    `${SFT_TREND_MIN_TESTS} tests; a note also counts valid tests left out ` +
-    "at targets further off. " +
-    "Returns: { oldest, newest, lookbackFrom, tests: [{ date, activityId, " +
-    "target, averageWatts, cv, finalBpm, efficiencyFactor, hrrc, rpe, " +
-    "tteMins, averageTemp, " +
-    "indoor, valid, invalidReasons, baseline: { count, targets, meanBpm, sdBpm }, " +
-    "deviationBpm, deviationNote? }], summary: { count, valid, ignored, " +
-    "indoor, trendBpmPerWeek, trendTarget, trendTargets, trendTests, " +
-    "trendNote? } }.",
+    "or a trainer ride. benchmark is the one power every test is judged " +
+    "against: today's Ride SFT setting (SFT FTP, or FTP when none is set, × " +
+    "target %), or the latest power test's stored target when there is no " +
+    "such setting; basis says which. target is what Intervals.icu stored on " +
+    "the test — it followed FTP on days no SFT FTP was set, so it can differ " +
+    "from benchmark for a test ridden at the same power. valid means " +
+    "comparable with the series: outdoor, a power (not pace) test, average " +
+    `power within ${SFT_POWER_TOLERANCE_PCT}% of benchmark and CV ≤ ` +
+    `${SFT_MAX_CV}; invalidReasons says which failed. baseline is the valid ` +
+    `tests from ${SFT_BASELINE_DAYS} days before the test to the day before ` +
+    "(meanBpm, sample sdBpm); deviationBpm is finalBpm − meanBpm, null with " +
+    "a deviationNote when the test is invalid or the baseline holds fewer " +
+    `than ${SFT_BASELINE_MIN_TESTS} tests. No flag threshold is applied — ` +
+    "reading a deviation is coaching. summary.trendBpmPerWeek is a " +
+    "Theil–Sen slope (median of pairwise slopes) of finalBpm against date " +
+    "over the valid in-range tests (trendTests), null with a note below " +
+    `${SFT_TREND_MIN_TESTS} tests. ` +
+    "Returns: { oldest, newest, lookbackFrom, benchmark: { watts, basis }, " +
+    "tests: [{ date, activityId, target, averageWatts, cv, finalBpm, " +
+    "efficiencyFactor, hrrc, rpe, tteMins, averageTemp, indoor, valid, " +
+    "invalidReasons, baseline: { count, meanBpm, sdBpm }, deviationBpm, " +
+    "deviationNote? }], summary: { count, valid, ignored, indoor, " +
+    "trendBpmPerWeek, trendTests, trendNote? } }.",
   schema: getSubmaxFatigueTestsSchema,
   annotations: READ_ONLY,
   outputSchema: getSubmaxFatigueTestsOutputSchema,

@@ -1,10 +1,12 @@
 import { describe, it, expect, vi } from "vitest";
 import { createActivityAnalysis } from "../../../src/services/analysis/index.js";
 import type { IActivitiesApi } from "../../../src/services/activities/index.js";
+import { pinnedAnchors } from "../../helpers/anchors.js";
 
 function analysisOver(api: Partial<IActivitiesApi>) {
   return createActivityAnalysis({
     activitiesApi: api as IActivitiesApi,
+    anchors: pinnedAnchors(),
   });
 }
 

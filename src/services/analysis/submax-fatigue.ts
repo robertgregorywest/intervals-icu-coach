@@ -1,4 +1,5 @@
 import type { Activity } from "../activities/index.js";
+import type { SportSetting } from "../athlete/index.js";
 import { MAX_RANGE_DAYS } from "../activities/index.js";
 import { daysBetween, shiftDate } from "../../shared/dates.js";
 import { round } from "../../shared/round.js";
@@ -36,24 +37,27 @@ export const SFT_POWER_TOLERANCE_PCT = 2;
 export const SFT_MAX_CV = 10;
 
 /**
- * Tests whose targets differ by no more than this share one series, as
- * Intervals.icu's own reporting groups them: a 1 W change to the athlete's
- * SFT setting (299 vs 300 W) must not split a baseline or a trend. The same
- * bar as power-to-target, since a test inside it could have been ridden at
- * either target.
- */
-export const SFT_TARGET_GROUP_PCT = SFT_POWER_TOLERANCE_PCT;
-
-/**
  * Longest range accepted: the activity list's cap less the lookback, so the
  * one list fetch, lookback included, stays inside it.
  */
 export const MAX_SFT_RANGE_DAYS = MAX_RANGE_DAYS - SFT_BASELINE_DAYS;
 
+/**
+ * The one power every test is judged against. Intervals.icu stamps each test
+ * with the target its settings gave on the day, and with no SFT FTP set that
+ * target followed FTP — so one benchmark ridden all season reads as 300, 289
+ * and 299 W. The stored target can't be corrected (a write to it is ignored),
+ * so the series is read against today's setting instead.
+ */
+export interface SftBenchmark {
+  /** `null` when neither the setting nor any power test gives one. */
+  watts: number | null;
+  /** Where `watts` came from. */
+  basis: string;
+}
+
 export interface SftBaseline {
   count: number;
-  /** The distinct targets of the tests counted, ascending. */
-  targets: number[];
   meanBpm: number | null;
   /** Sample standard deviation; `null` below two tests. */
   sdBpm: number | null;
@@ -62,6 +66,7 @@ export interface SftBaseline {
 export interface SubmaxFatigueTestRow {
   date: string;
   activityId: string;
+  /** The target Intervals.icu stored on the test; validity reads `benchmark`. */
   target: number;
   averageWatts: number;
   cv: number;
@@ -88,10 +93,6 @@ export interface SubmaxFatigueSummary {
   ignored: number;
   indoor: number;
   trendBpmPerWeek: number | null;
-  /** The target the trend is grouped around: the latest valid test's. */
-  trendTarget: number | null;
-  /** The distinct targets of the tests the trend is fitted to, ascending. */
-  trendTargets: number[];
   /** Tests the trend is fitted to. */
   trendTests: number;
   trendNote?: string;
@@ -102,6 +103,7 @@ export interface SubmaxFatigueTestsResult {
   newest: string;
   /** Where the fetch started, so baselines reach before `oldest`. */
   lookbackFrom: string;
+  benchmark: SftBenchmark;
   tests: SubmaxFatigueTestRow[];
   summary: SubmaxFatigueSummary;
 }
@@ -119,13 +121,15 @@ const CYCLING = new Set<string>(SFT_SPORT_TYPES);
  */
 export function readSubmaxFatigueTests(
   activities: Activity[],
+  rideSettings: SportSetting | undefined,
   oldest: string,
   newest: string
 ): SubmaxFatigueTestsResult {
-  const detected = activities
+  const tested = activities
     .filter((a) => CYCLING.has(a.type) && a.submax_fatigue_test)
-    .map(toDetected)
-    .sort((a, b) => a.row.date.localeCompare(b.row.date));
+    .sort((a, b) => a.start_date_local.localeCompare(b.start_date_local));
+  const benchmark = sftBenchmark(rideSettings, tested);
+  const detected = tested.map((a) => toDetected(a, benchmark.watts));
 
   const series = detected.filter((d) => !d.ignored).map((d) => d.row);
   const valid = series.filter((r) => r.valid);
@@ -139,6 +143,7 @@ export function readSubmaxFatigueTests(
     oldest,
     newest,
     lookbackFrom: shiftDate(oldest, -SFT_BASELINE_DAYS),
+    benchmark,
     tests,
     summary: {
       count: tests.length,
@@ -150,7 +155,53 @@ export function readSubmaxFatigueTests(
   };
 }
 
-function toDetected(activity: Activity): Detected {
+/**
+ * Today's Ride SFT setting as watts: SFT FTP (or FTP when none is set) ×
+ * target %, rounded as Intervals.icu rounds it (286 × 105% → 300,
+ * 275 × 105% → 289, matching the targets it stored). With no power setting,
+ * the latest power test's stored target.
+ */
+function sftBenchmark(
+  ride: SportSetting | undefined,
+  tested: Activity[]
+): SftBenchmark {
+  const pct = positive(ride?.sft_target_percent);
+  const sftFtp = positive(ride?.sft_ftp);
+  const ftp = sftFtp ?? positive(ride?.ftp);
+  if (ride?.sft_type === "POWER" && pct !== null && ftp !== null) {
+    return {
+      watts: Math.round((ftp * pct) / 100),
+      basis:
+        sftFtp !== null
+          ? `Ride SFT setting: SFT FTP ${ftp} W × ${pct}%.`
+          : `Ride SFT setting: FTP ${ftp} W × ${pct}% — no SFT FTP is set, ` +
+            "so the benchmark moves with FTP.",
+    };
+  }
+  const latest = tested
+    .filter((a) => a.submax_fatigue_test!.type === "POWER")
+    .at(-1);
+  if (!latest) {
+    return {
+      watts: null,
+      basis: "No Ride SFT power setting and no power test to take one from.",
+    };
+  }
+  return {
+    watts: latest.submax_fatigue_test!.target,
+    basis:
+      "No Ride SFT power setting; the latest power test's stored target " +
+      `(${latest.start_date_local.slice(0, 10)}).`,
+  };
+}
+
+function positive(value: unknown): number | null {
+  return typeof value === "number" && Number.isFinite(value) && value > 0
+    ? value
+    : null;
+}
+
+function toDetected(activity: Activity, benchmark: number | null): Detected {
   const test = activity.submax_fatigue_test!;
   const indoor = activity.type === "VirtualRide" || activity.trainer === true;
   const invalidReasons: string[] = [];
@@ -161,16 +212,15 @@ function toDetected(activity: Activity): Detected {
   if (!power) invalidReasons.push(`detected by ${test.type}, not power`);
   // Compared in watts × 100 so a test exactly on the limit is not pushed over
   // it by a float division.
-  const offWatts = test.average_watts - test.target;
-  if (
-    power &&
-    Math.abs(offWatts) * 100 > SFT_POWER_TOLERANCE_PCT * Math.abs(test.target)
-  ) {
-    const pct = (Math.abs(offWatts) / test.target) * 100;
-    invalidReasons.push(
-      `power ${round(pct, 1)}% ${offWatts < 0 ? "under" : "over"} target ` +
-        `(limit ${SFT_POWER_TOLERANCE_PCT}%)`
-    );
+  if (power && benchmark !== null) {
+    const offWatts = test.average_watts - benchmark;
+    if (Math.abs(offWatts) * 100 > SFT_POWER_TOLERANCE_PCT * benchmark) {
+      const pct = (Math.abs(offWatts) / benchmark) * 100;
+      invalidReasons.push(
+        `power ${round(pct, 1)}% ${offWatts < 0 ? "under" : "over"} the ` +
+          `${benchmark} W benchmark (limit ${SFT_POWER_TOLERANCE_PCT}%)`
+      );
+    }
   }
   if (test.cv > SFT_MAX_CV) {
     invalidReasons.push(`CV ${round(test.cv, 1)} over limit ${SFT_MAX_CV}`);
@@ -198,40 +248,27 @@ function toDetected(activity: Activity): Detected {
       indoor,
       valid: invalidReasons.length === 0,
       invalidReasons,
-      baseline: { count: 0, targets: [], meanBpm: null, sdBpm: null },
+      baseline: { count: 0, meanBpm: null, sdBpm: null },
       deviationBpm: null,
     },
   };
 }
 
 /**
- * Whether a test at `target` belongs in the series grouped around `anchor`.
- * Compared in watts × 100, like the power check, so a target exactly on the
- * limit is not pushed over it by a float division.
- */
-function inTargetGroup(target: number, anchor: number): boolean {
-  return Math.abs(target - anchor) * 100 <= SFT_TARGET_GROUP_PCT * anchor;
-}
-
-function distinctTargets(rows: SubmaxFatigueTestRow[]): number[] {
-  return [...new Set(rows.map((r) => r.target))].sort((a, b) => a - b);
-}
-
-/**
- * Baseline: valid tests at the row's target group from 28 days before to the
- * day before.
+ * Baseline: valid tests from 28 days before to the day before. Valid means
+ * ridden within the limit of the one benchmark, so they are all comparable
+ * whatever target each stored.
  */
 function attachBaseline(
   row: SubmaxFatigueTestRow,
   valid: SubmaxFatigueTestRow[]
 ): void {
-  const counted = valid
-    .filter((v) => inTargetGroup(v.target, row.target))
+  const bpms = valid
     .filter((v) => {
       const ago = daysBetween(v.date, row.date);
       return ago >= 1 && ago <= SFT_BASELINE_DAYS;
-    });
-  const bpms = counted.map((v) => v.finalBpm);
+    })
+    .map((v) => v.finalBpm);
   const mean = bpms.length ? bpms.reduce((s, b) => s + b, 0) / bpms.length : 0;
   const sd =
     bpms.length >= 2
@@ -241,7 +278,6 @@ function attachBaseline(
       : null;
   row.baseline = {
     count: bpms.length,
-    targets: distinctTargets(counted),
     meanBpm: bpms.length ? round(mean, 1) : null,
     sdBpm: sd === null ? null : round(sd, 1),
   };
@@ -249,8 +285,7 @@ function attachBaseline(
     row.deviationNote = "Invalid test — not compared with its baseline.";
   } else if (bpms.length < SFT_BASELINE_MIN_TESTS) {
     row.deviationNote =
-      `Baseline has ${bpms.length} valid test(s) within ` +
-      `${SFT_TARGET_GROUP_PCT}% of ${row.target} W in the ` +
+      `Baseline has ${bpms.length} valid test(s) in the ` +
       `${SFT_BASELINE_DAYS} days before; ${SFT_BASELINE_MIN_TESTS} needed.`;
   } else {
     row.deviationBpm = round(row.finalBpm - mean, 1);
@@ -262,34 +297,8 @@ function attachBaseline(
  * so one bad morning moves it far less than it would a least-squares fit.
  */
 function trend(
-  valid: SubmaxFatigueTestRow[]
-): Pick<
-  SubmaxFatigueSummary,
-  | "trendBpmPerWeek"
-  | "trendTarget"
-  | "trendTargets"
-  | "trendTests"
-  | "trendNote"
-> {
-  if (!valid.length) {
-    return {
-      trendBpmPerWeek: null,
-      trendTarget: null,
-      trendTargets: [],
-      trendTests: 0,
-      trendNote: `No valid tests in range; ${SFT_TREND_MIN_TESTS} needed.`,
-    };
-  }
-  const target = valid[valid.length - 1].target;
-  const series = valid.filter((r) => inTargetGroup(r.target, target));
-  const others = valid.length - series.length;
-  const notes: string[] = [];
-  if (others) {
-    notes.push(
-      `${others} valid test(s) at targets more than ` +
-        `${SFT_TARGET_GROUP_PCT}% from ${target} W left out of the trend.`
-    );
-  }
+  series: SubmaxFatigueTestRow[]
+): Pick<SubmaxFatigueSummary, "trendBpmPerWeek" | "trendTests" | "trendNote"> {
   const slopes: number[] = [];
   for (let i = 0; i < series.length; i++) {
     for (let j = i + 1; j < series.length; j++) {
@@ -299,23 +308,20 @@ function trend(
     }
   }
   let trendBpmPerWeek: number | null = null;
+  let trendNote: string | undefined;
   if (series.length < SFT_TREND_MIN_TESTS) {
-    notes.push(
-      `${series.length} valid test(s) within ${SFT_TARGET_GROUP_PCT}% of ` +
-        `${target} W in range; ` +
-        `${SFT_TREND_MIN_TESTS} needed for a trend.`
-    );
+    trendNote =
+      `${series.length} valid test(s) in range; ` +
+      `${SFT_TREND_MIN_TESTS} needed for a trend.`;
   } else if (!slopes.length) {
-    notes.push("Every test falls on one day; no trend.");
+    trendNote = "Every test falls on one day; no trend.";
   } else {
     trendBpmPerWeek = round(median(slopes) * 7, 2);
   }
   return {
     trendBpmPerWeek,
-    trendTarget: target,
-    trendTargets: distinctTargets(series),
     trendTests: series.length,
-    ...(notes.length ? { trendNote: notes.join(" ") } : {}),
+    ...(trendNote ? { trendNote } : {}),
   };
 }
 

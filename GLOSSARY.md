@@ -150,8 +150,12 @@ _Avoid_: starting CTL, baseline
 A fixed power held for a few minutes inside an easy ride — 300 W × 3 min in the warm-up — that Intervals.icu detects and records with its end-of-test HR (the mean over the last minute), HR recovery after it, and the athlete's logged RPE and time-to-exhaustion estimate. Read as a trend: end HR at the same power falling over weeks, or rising against its recent baseline.
 _Avoid_: sub-maximal test, HR test, fatigue test (alone)
 
+**SFT benchmark**:
+The one power every SFT in the series is judged against: today's Ride SFT setting, SFT FTP × target % (FTP stands in when no SFT FTP is set). Each test also stores the target its settings gave on the day, which followed FTP while no SFT FTP was set (300 → 289 W as FTP fell), and Intervals.icu won't take a correction to it — so validity reads the benchmark, never the stored target.
+_Avoid_: SFT target (for the benchmark — the target is what a test stored)
+
 **SFT baseline**:
-The valid SFTs at the same target from 28 days before a test to the day before it. Targets within 2% of each other count as the same — Intervals.icu groups them too — so a 1 W change to the SFT setting (299 vs 300 W) doesn't split the series; the SFT trend groups the same way around the latest valid test's target. A test is valid — comparable with the series — when it is outdoor, detected by power, within 2% of its target power and at CV ≤ 10.
+The valid SFTs from 28 days before a test to the day before it. A test is valid — comparable with the series — when it is outdoor, detected by power, within 2% of the **SFT benchmark** and at CV ≤ 10.
 _Avoid_: average HR, norm
 
 ## Workout library

@@ -1,48 +1,230 @@
 {
   "args": {
-    "oldest": "2026-09-28",
-    "newest": "2026-10-11"
+    "oldest": "2026-11-09",
+    "newest": "2026-12-20"
   },
   "output": {
-    "oldest": "2026-09-28",
-    "newest": "2026-10-11",
-    "lookbackFrom": "2026-08-31",
+    "oldest": "2026-11-09",
+    "newest": "2026-12-20",
+    "lookbackFrom": "2026-10-12",
+    "benchmark": {
+      "watts": 300,
+      "basis": "Ride SFT setting: SFT FTP 286 W × 105%."
+    },
     "tests": [
       {
-        "date": "2026-10-04",
-        "activityId": "i193367898",
+        "date": "2026-11-12",
+        "activityId": "i209034307",
         "target": 300,
-        "averageWatts": 287,
-        "cv": 9.04,
-        "finalBpm": 154,
-        "efficiencyFactor": 1.86,
-        "hrrc": null,
-        "rpe": null,
-        "tteMins": null,
-        "averageTemp": 15.8,
+        "averageWatts": 303,
+        "cv": 6.82,
+        "finalBpm": 147,
+        "efficiencyFactor": 2.06,
+        "hrrc": 19,
+        "rpe": 6,
+        "tteMins": 8,
+        "averageTemp": -0.3,
         "indoor": false,
-        "valid": false,
-        "invalidReasons": ["power 4.3% under target (limit 2%)"],
+        "valid": true,
+        "invalidReasons": [],
         "baseline": {
           "count": 0,
-          "targets": [],
           "meanBpm": null,
           "sdBpm": null
         },
         "deviationBpm": null,
-        "deviationNote": "Invalid test — not compared with its baseline."
+        "deviationNote": "Baseline has 0 valid test(s) in the 28 days before; 6 needed."
+      },
+      {
+        "date": "2026-11-19",
+        "activityId": "i211961981",
+        "target": 300,
+        "averageWatts": 299,
+        "cv": 8.51,
+        "finalBpm": 146,
+        "efficiencyFactor": 2.05,
+        "hrrc": 18,
+        "rpe": 5,
+        "tteMins": 10,
+        "averageTemp": 0.7,
+        "indoor": false,
+        "valid": true,
+        "invalidReasons": [],
+        "baseline": {
+          "count": 1,
+          "meanBpm": 147,
+          "sdBpm": null
+        },
+        "deviationBpm": null,
+        "deviationNote": "Baseline has 1 valid test(s) in the 28 days before; 6 needed."
+      },
+      {
+        "date": "2026-11-23",
+        "activityId": "i213555925",
+        "target": 300,
+        "averageWatts": 303,
+        "cv": 4.94,
+        "finalBpm": 148,
+        "efficiencyFactor": 2.05,
+        "hrrc": 14,
+        "rpe": 5,
+        "tteMins": 10,
+        "averageTemp": -2.2,
+        "indoor": false,
+        "valid": true,
+        "invalidReasons": [],
+        "baseline": {
+          "count": 2,
+          "meanBpm": 146.5,
+          "sdBpm": 0.7
+        },
+        "deviationBpm": null,
+        "deviationNote": "Baseline has 2 valid test(s) in the 28 days before; 6 needed."
+      },
+      {
+        "date": "2026-11-26",
+        "activityId": "i214814439",
+        "target": 300,
+        "averageWatts": 301,
+        "cv": 8.23,
+        "finalBpm": 150,
+        "efficiencyFactor": 2.01,
+        "hrrc": 19,
+        "rpe": 5,
+        "tteMins": 12,
+        "averageTemp": 1.5,
+        "indoor": false,
+        "valid": true,
+        "invalidReasons": [],
+        "baseline": {
+          "count": 3,
+          "meanBpm": 147,
+          "sdBpm": 1
+        },
+        "deviationBpm": null,
+        "deviationNote": "Baseline has 3 valid test(s) in the 28 days before; 6 needed."
+      },
+      {
+        "date": "2026-12-03",
+        "activityId": "i217680555",
+        "target": 289,
+        "averageWatts": 300,
+        "cv": 4.69,
+        "finalBpm": 153,
+        "efficiencyFactor": 1.96,
+        "hrrc": 22,
+        "rpe": 5,
+        "tteMins": 10,
+        "averageTemp": 4.6,
+        "indoor": false,
+        "valid": true,
+        "invalidReasons": [],
+        "baseline": {
+          "count": 4,
+          "meanBpm": 147.8,
+          "sdBpm": 1.7
+        },
+        "deviationBpm": null,
+        "deviationNote": "Baseline has 4 valid test(s) in the 28 days before; 6 needed."
+      },
+      {
+        "date": "2026-12-07",
+        "activityId": "i219422362",
+        "target": 289,
+        "averageWatts": 302,
+        "cv": 6.54,
+        "finalBpm": 145,
+        "efficiencyFactor": 2.08,
+        "hrrc": 20,
+        "rpe": 5,
+        "tteMins": 10,
+        "averageTemp": 7,
+        "indoor": false,
+        "valid": true,
+        "invalidReasons": [],
+        "baseline": {
+          "count": 5,
+          "meanBpm": 148.8,
+          "sdBpm": 2.8
+        },
+        "deviationBpm": null,
+        "deviationNote": "Baseline has 5 valid test(s) in the 28 days before; 6 needed."
+      },
+      {
+        "date": "2026-12-11",
+        "activityId": "i221157440",
+        "target": 299,
+        "averageWatts": 306,
+        "cv": 7.92,
+        "finalBpm": 146,
+        "efficiencyFactor": 2.1,
+        "hrrc": 16,
+        "rpe": 5,
+        "tteMins": 10,
+        "averageTemp": 2.9,
+        "indoor": false,
+        "valid": true,
+        "invalidReasons": [],
+        "baseline": {
+          "count": 5,
+          "meanBpm": 148.4,
+          "sdBpm": 3.2
+        },
+        "deviationBpm": null,
+        "deviationNote": "Baseline has 5 valid test(s) in the 28 days before; 6 needed."
+      },
+      {
+        "date": "2026-12-15",
+        "activityId": "i223085523",
+        "target": 299,
+        "averageWatts": 298,
+        "cv": 5.3,
+        "finalBpm": 140,
+        "efficiencyFactor": 2.13,
+        "hrrc": null,
+        "rpe": 5,
+        "tteMins": 10,
+        "averageTemp": 11.3,
+        "indoor": false,
+        "valid": true,
+        "invalidReasons": [],
+        "baseline": {
+          "count": 6,
+          "meanBpm": 148,
+          "sdBpm": 3
+        },
+        "deviationBpm": -8
+      },
+      {
+        "date": "2026-12-17",
+        "activityId": "i223873167",
+        "target": 299,
+        "averageWatts": 298,
+        "cv": 9.66,
+        "finalBpm": 143,
+        "efficiencyFactor": 2.08,
+        "hrrc": 20,
+        "rpe": null,
+        "tteMins": null,
+        "averageTemp": 2.8,
+        "indoor": false,
+        "valid": true,
+        "invalidReasons": [],
+        "baseline": {
+          "count": 7,
+          "meanBpm": 146.9,
+          "sdBpm": 4.1
+        },
+        "deviationBpm": -3.9
       }
     ],
     "summary": {
-      "count": 1,
-      "valid": 0,
-      "ignored": 0,
+      "count": 9,
+      "valid": 9,
+      "ignored": 1,
       "indoor": 0,
-      "trendBpmPerWeek": null,
-      "trendTarget": null,
-      "trendTargets": [],
-      "trendTests": 0,
-      "trendNote": "No valid tests in range; 4 needed."
+      "trendBpmPerWeek": -0.9,
+      "trendTests": 9
     }
   }
 }

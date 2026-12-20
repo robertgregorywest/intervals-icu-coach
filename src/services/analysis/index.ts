@@ -6,7 +6,6 @@ export {
   SFT_MAX_CV,
   SFT_POWER_TOLERANCE_PCT,
   SFT_SPORT_TYPE_LIST,
-  SFT_TARGET_GROUP_PCT,
   SFT_TREND_MIN_TESTS,
 } from "./submax-fatigue.js";
 export type { IActivityAnalysis, ActivityAnalysisDeps } from "./analysis.js";
@@ -19,6 +18,7 @@ export type {
 } from "./intervals.js";
 export type {
   SftBaseline,
+  SftBenchmark,
   SubmaxFatigueSummary,
   SubmaxFatigueTestRow,
   SubmaxFatigueTestsResult,

@@ -4,7 +4,19 @@ import type {
   Activity,
   SubmaxFatigueTest,
 } from "../../../src/services/activities/index.js";
+import type { SportSetting } from "../../../src/services/athlete/index.js";
 import { stubActivitiesApi } from "../../helpers/stub-activities-api.js";
+import { pinnedAnchors } from "../../helpers/anchors.js";
+
+// The athlete's Ride settings once the SFT FTP was pinned: 286 × 105% → 300 W,
+// while FTP itself has moved to 275 (which alone would give 289 W).
+const RIDE_SETTINGS = {
+  types: ["Ride", "VirtualRide"],
+  ftp: 275,
+  sft_type: "POWER",
+  sft_ftp: 286,
+  sft_target_percent: 105,
+} as unknown as SportSetting;
 
 // The one test Intervals.icu has detected so far, as the activity list
 // returned it (i193367898, 4 Oct 2026). Every fixture test is this one with
@@ -49,7 +61,11 @@ function ride(
   } as Activity;
 }
 
-function analysisOver(activities: Activity[]) {
+function analysisOver(
+  activities: Activity[],
+  // null: the athlete has no cycling sport settings at all.
+  cycling: SportSetting | null = RIDE_SETTINGS
+) {
   const getActivities = vi.fn(async () => activities);
   const getActivityStreams = vi.fn();
   const getActivity = vi.fn();
@@ -58,6 +74,9 @@ function analysisOver(activities: Activity[]) {
       getActivities,
       getActivityStreams,
       getActivity,
+    }),
+    anchors: pinnedAnchors({
+      athlete: async () => ({ cycling: cycling ?? undefined }),
     }),
   });
   return { analysis, getActivities, getActivityStreams, getActivity };
@@ -103,8 +122,8 @@ describe("getSubmaxFatigueTests", () => {
         averageTemp: 15.8,
         indoor: false,
         valid: false,
-        invalidReasons: ["power 4.3% under target (limit 2%)"],
-        baseline: { count: 0, targets: [], meanBpm: null, sdBpm: null },
+        invalidReasons: ["power 4.3% under the 300 W benchmark (limit 2%)"],
+        baseline: { count: 0, meanBpm: null, sdBpm: null },
         deviationBpm: null,
         deviationNote: expect.any(String),
       },
@@ -191,7 +210,9 @@ describe("getSubmaxFatigueTests", () => {
 
     it("refuses power 2.1% off target", async () => {
       const { row } = await one({ average_watts: 306.3 });
-      expect(row.invalidReasons).toEqual(["power 2.1% over target (limit 2%)"]);
+      expect(row.invalidReasons).toEqual([
+        "power 2.1% over the 300 W benchmark (limit 2%)",
+      ]);
     });
 
     it("refuses a pace test without a power check", async () => {
@@ -214,6 +235,66 @@ describe("getSubmaxFatigueTests", () => {
         expect(row).toMatchObject({ valid: true, invalidReasons: [] });
       }
     });
+
+    it("judges power against the benchmark, not the stored target", async () => {
+      // 3 Dec 2026: stored 289 W (FTP 275 × 105%), ridden at 300 W.
+      const ridden = await one({ target: 289, average_watts: 300 });
+      expect(ridden.row).toMatchObject({ target: 289, valid: true });
+      // Stored 300 W but ridden at the old 289 W setting.
+      const short = await one({ target: 300, average_watts: 289 });
+      expect(short.row.invalidReasons).toEqual([
+        "power 3.7% under the 300 W benchmark (limit 2%)",
+      ]);
+    });
+  });
+
+  describe("benchmark", () => {
+    const benchmarkOf = async (
+      cycling: SportSetting | null,
+      tests: Activity[] = [ride("2026-11-16", {})]
+    ) => {
+      const { analysis } = analysisOver(tests, cycling);
+      const result = await analysis.getSubmaxFatigueTests(
+        "2026-11-16",
+        "2026-11-30"
+      );
+      return result.benchmark;
+    };
+    const setting = (over: Record<string, unknown>) =>
+      ({ ...RIDE_SETTINGS, ...over }) as unknown as SportSetting;
+
+    it("is SFT FTP × target % when an SFT FTP is set", async () => {
+      expect(await benchmarkOf(RIDE_SETTINGS)).toEqual({
+        watts: 300,
+        basis: "Ride SFT setting: SFT FTP 286 W × 105%.",
+      });
+    });
+
+    it("follows FTP, rounded as Intervals.icu rounds, when no SFT FTP is set", async () => {
+      const benchmark = await benchmarkOf(setting({ sft_ftp: null }));
+      // 275 × 105% = 288.75; Intervals.icu stored 289.
+      expect(benchmark.watts).toBe(289);
+      expect(benchmark.basis).toMatch(/FTP 275 W × 105% — no SFT FTP/);
+    });
+
+    it("takes the latest power test's stored target without a power setting", async () => {
+      const benchmark = await benchmarkOf(setting({ sft_type: "PACE" }), [
+        ride("2026-11-16", { target: 300 }),
+        ride("2026-11-20", { target: 289, average_watts: 289 }),
+        ride("2026-11-23", { type: "PACE", target: 4.2, average_watts: 0 }),
+      ]);
+      expect(benchmark).toEqual({
+        watts: 289,
+        basis: expect.stringMatching(/latest power test.*2026-11-20/),
+      });
+    });
+
+    it("is null with no setting and no power test", async () => {
+      expect(await benchmarkOf(null, [])).toEqual({
+        watts: null,
+        basis: expect.stringMatching(/No Ride SFT power setting/),
+      });
+    });
   });
 
   describe("baseline", () => {
@@ -229,12 +310,7 @@ describe("getSubmaxFatigueTests", () => {
       }
       expect(tests[6].baseline.count).toBe(6);
       expect(tests[6].deviationBpm).toBe(-3);
-      expect(tests[8].baseline).toEqual({
-        count: 8,
-        targets: [300],
-        meanBpm: 154.1,
-        sdBpm: 2,
-      });
+      expect(tests[8].baseline).toEqual({ count: 8, meanBpm: 154.1, sdBpm: 2 });
       expect(tests[8].deviationBpm).toBe(3.9);
       expect(tests[8].deviationNote).toBeUndefined();
     });
@@ -265,7 +341,7 @@ describe("getSubmaxFatigueTests", () => {
       expect(tests[0].baseline.count).toBe(0);
     });
 
-    it("keeps other targets and invalid tests out of baselines", async () => {
+    it("keeps off-benchmark and invalid tests out of baselines", async () => {
       const { analysis } = analysisOver([
         ride("2026-11-20", { target: 280, average_watts: 280 }),
         ride("2026-11-21", { cv: 12 }),
@@ -280,44 +356,17 @@ describe("getSubmaxFatigueTests", () => {
       expect(tests[0].baseline).toMatchObject({ count: 1, meanBpm: 151 });
     });
 
-    it("groups targets within 2% and names them", async () => {
-      // The live drift: a 300 W series, then the setting moved to 299 W.
+    it("counts a test whose stored target drifted from the benchmark", async () => {
       const { analysis } = analysisOver([
-        ride("2026-11-20", { target: 294, average_watts: 294, final_bpm: 140 }),
         ride("2026-11-21", { final_bpm: 150 }),
-        ride("2026-11-22", { final_bpm: 152 }),
-        ride("2026-11-29", { target: 299, average_watts: 299 }),
+        ride("2026-11-22", { target: 289, average_watts: 302, final_bpm: 146 }),
+        ride("2026-11-29", { target: 299, average_watts: 298 }),
       ]);
       const { tests } = await analysis.getSubmaxFatigueTests(
         "2026-11-29",
         "2026-11-29"
       );
-      expect(tests[0].target).toBe(299);
-      // 294 is 1.67% under 299: inside the group, though 2% from 300.
-      expect(tests[0].baseline).toMatchObject({
-        count: 3,
-        targets: [294, 300],
-        meanBpm: 147.3,
-      });
-    });
-
-    it("leaves out a target just over 2% away", async () => {
-      // 6 W is exactly 2% of 300 (in); 7 W is not.
-      const { analysis } = analysisOver([
-        ride("2026-11-20", { target: 293, average_watts: 293 }),
-        ride("2026-11-21", { target: 294, average_watts: 294 }),
-        ride("2026-11-22", { target: 307, average_watts: 307 }),
-        ride("2026-11-23", { target: 306, average_watts: 306 }),
-        ride("2026-11-29", {}),
-      ]);
-      const { tests } = await analysis.getSubmaxFatigueTests(
-        "2026-11-29",
-        "2026-11-29"
-      );
-      expect(tests[0].baseline).toMatchObject({
-        count: 2,
-        targets: [294, 306],
-      });
+      expect(tests[0].baseline).toMatchObject({ count: 2, meanBpm: 148 });
     });
 
     it("gives the same deviations from a range that starts mid-series", async () => {
@@ -363,12 +412,7 @@ describe("getSubmaxFatigueTests", () => {
         "2026-11-02",
         "2026-11-30"
       );
-      expect(summary).toMatchObject({
-        trendBpmPerWeek: -1,
-        trendTarget: 300,
-        trendTargets: [300],
-        trendTests: 5,
-      });
+      expect(summary).toMatchObject({ trendBpmPerWeek: -1, trendTests: 5 });
       expect(summary.trendNote).toBeUndefined();
     });
 
@@ -383,45 +427,20 @@ describe("getSubmaxFatigueTests", () => {
       expect(summary.trendNote).toMatch(/4 needed/);
     });
 
-    it("fits one series across a 1 W setting change", async () => {
-      const { analysis } = analysisOver([
-        ...series().slice(0, 4),
-        ride("2026-11-30", { target: 299, average_watts: 299, final_bpm: 150 }),
-      ]);
-      const { summary } = await analysis.getSubmaxFatigueTests(
-        "2026-11-16",
-        "2026-11-30"
-      );
-      expect(summary).toMatchObject({
-        trendTarget: 299,
-        trendTargets: [299, 300],
-        trendTests: 5,
-      });
-      expect(summary.trendBpmPerWeek).not.toBeNull();
-      expect(summary.trendNote).toBeUndefined();
-    });
-
-    it("fits the latest target group only and notes the others", async () => {
+    it("fits valid tests only, whatever target each stored", async () => {
       const { analysis } = analysisOver([
         ride("2026-11-02", { target: 280, average_watts: 280 }),
         ride("2026-11-05", { cv: 12 }),
-        ...series().slice(0, 4),
+        ...series().slice(0, 3),
+        ride("2026-11-26", { target: 289, average_watts: 300 }),
       ]);
       const { summary } = await analysis.getSubmaxFatigueTests(
         "2026-11-02",
         "2026-11-26"
       );
-      expect(summary).toMatchObject({
-        count: 6,
-        valid: 5,
-        trendTarget: 300,
-        trendTargets: [300],
-        trendTests: 4,
-      });
+      expect(summary).toMatchObject({ count: 6, valid: 4, trendTests: 4 });
       expect(summary.trendBpmPerWeek).not.toBeNull();
-      expect(summary.trendNote).toMatch(
-        /1 valid test\(s\) at targets more than 2% from 300 W left out/
-      );
+      expect(summary.trendNote).toBeUndefined();
     });
   });
 
