@@ -42,6 +42,7 @@ export interface WellnessTrendPoint {
   sleep_score: number | null;
   resting_hr: number | null;
   hrv: number | null;
+  respiration: number | null;
 }
 
 export interface CoachingContext {

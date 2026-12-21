@@ -73,6 +73,7 @@ const getCoachingContextOutputSchema = z.object({
       sleep_score: z.number().nullable(),
       resting_hr: z.number().nullable(),
       hrv: z.number().nullable(),
+      respiration: z.number().nullable(),
     })
   ),
   map: z
@@ -98,7 +99,8 @@ export const getCoachingContextTool = defineTool({
     "fitness, wellness trend, MAP and MAP zones. It holds the profile " +
     "(FTP, LTHR, max/resting HR, weight, HR/pace zones), today's fitness " +
     "(CTL, ATL, TSB, ramp rate), a wellness trend (default 7d, max 30d) " +
-    "with subjective metrics (fatigue, soreness, motivation, mood, sleep), " +
+    "with subjective metrics (fatigue, soreness, motivation, mood, sleep) and " +
+    "overnight readings (resting HR, HRV, respiration in breaths/min), " +
     "a derived MAP (Maximal Aerobic Power) value, and mapZones — MAP-anchored " +
     "watt bands (REC / L1–L7 / NMP), the canonical coaching zones. " +
     "ftp is the static profile FTP. Intervals.icu's own FTP power zones are " +

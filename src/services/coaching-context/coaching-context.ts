@@ -122,6 +122,9 @@ function summarizeTrend(records: WellnessRecord[]): WellnessTrendPoint[] {
         sleep_score: r.sleepScore,
         resting_hr: r.restingHR,
         hrv: r.hrv,
+        // Breaths/min, a leg of the readiness gate. The wearable reports it to
+        // six decimals; one is all the measurement supports.
+        respiration: r.respiration == null ? null : round(r.respiration, 1),
       };
     });
 }

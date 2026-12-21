@@ -119,6 +119,27 @@ describe("buildCoachingContext", () => {
     expect(ctx.wellnessTrend[2].fatigue).toBe(2);
   });
 
+  it("carries overnight respiration, rounded to one decimal", async () => {
+    const wellnessApi = fakeWellnessApi([
+      { id: "2026-12-15", ctl: 50, atl: 66, respiration: 16.710938 },
+      { id: "2026-12-16", ctl: 50, atl: 62, respiration: null },
+    ] as WellnessRecord[]);
+    const ctx = await buildCoachingContext(
+      {
+        anchors: createAthleteAnchors({
+          athleteApi: fakeAthleteApi({ id: "i1", sport_settings: [] }),
+          map: createMap({ activitiesApi: emptyActivitiesApi }),
+          powerCurvesApi: emptyPowerCurvesApi,
+          today: () => "2026-12-17",
+        }),
+        wellnessApi,
+      },
+      { days: 2, today: "2026-12-16" }
+    );
+
+    expect(ctx.wellnessTrend.map((p) => p.respiration)).toEqual([16.7, null]);
+  });
+
   it("handles missing fields and empty wellness window", async () => {
     const athleteApi = fakeAthleteApi({ id: "i2" });
     const wellnessApi = fakeWellnessApi([]);

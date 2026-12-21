@@ -1,33 +1,33 @@
 {
   "args": {},
   "output": {
-    "asOf": "2026-10-03",
+    "asOf": "2026-12-21",
     "daysWindow": 7,
     "athlete": {
       "id": "i535702",
       "name": "redacted",
       "weight": 0,
-      "ftp": 286,
+      "ftp": 275,
       "lthr": 159,
-      "max_hr": 172,
+      "max_hr": 175,
       "resting_hr": 0,
-      "hr_zones": [127, 142, 148, 158, 162, 167, 172],
+      "hr_zones": [127, 142, 148, 158, 162, 167, 175],
       "pace_zones": null,
       "sport_settings_count": 4
     },
     "fitness": {
-      "date": "2026-10-03",
-      "ctl": 53.3,
-      "atl": 43,
-      "tsb": 10.3,
-      "ramp_rate": -0.5
+      "date": "2026-12-21",
+      "ctl": 54.8,
+      "atl": 78.5,
+      "tsb": -23.7,
+      "ramp_rate": 0.6
     },
     "wellnessTrend": [
       {
-        "date": "2026-09-27",
-        "ctl": 56.5,
-        "atl": 57,
-        "tsb": -0.5,
+        "date": "2026-12-15",
+        "ctl": 50.5,
+        "atl": 66.1,
+        "tsb": -15.7,
         "fatigue": null,
         "soreness": null,
         "motivation": null,
@@ -37,13 +37,14 @@
         "sleep_secs": 0,
         "sleep_score": 0,
         "resting_hr": 0,
-        "hrv": 0
+        "hrv": 0,
+        "respiration": 0
       },
       {
-        "date": "2026-09-28",
-        "ctl": 55.2,
-        "atl": 49.5,
-        "tsb": 5.7,
+        "date": "2026-12-16",
+        "ctl": 50.1,
+        "atl": 62.1,
+        "tsb": -12,
         "fatigue": null,
         "soreness": null,
         "motivation": null,
@@ -53,13 +54,14 @@
         "sleep_secs": 0,
         "sleep_score": 0,
         "resting_hr": 0,
-        "hrv": 0
+        "hrv": 0,
+        "respiration": 0
       },
       {
-        "date": "2026-09-29",
-        "ctl": 54.9,
-        "atl": 48.6,
-        "tsb": 6.3,
+        "date": "2026-12-17",
+        "ctl": 51.1,
+        "atl": 66.2,
+        "tsb": -15.1,
         "fatigue": null,
         "soreness": null,
         "motivation": null,
@@ -69,13 +71,14 @@
         "sleep_secs": 0,
         "sleep_score": 0,
         "resting_hr": 0,
-        "hrv": 0
+        "hrv": 0,
+        "respiration": 0
       },
       {
-        "date": "2026-09-30",
-        "ctl": 54.9,
-        "atl": 49.6,
-        "tsb": 5.3,
+        "date": "2026-12-18",
+        "ctl": 49.9,
+        "atl": 57.4,
+        "tsb": -7.5,
         "fatigue": null,
         "soreness": null,
         "motivation": null,
@@ -85,13 +88,14 @@
         "sleep_secs": 0,
         "sleep_score": 0,
         "resting_hr": 0,
-        "hrv": 0
+        "hrv": 0,
+        "respiration": 0
       },
       {
-        "date": "2026-10-01",
-        "ctl": 54.4,
-        "atl": 47.4,
-        "tsb": 7,
+        "date": "2026-12-19",
+        "ctl": 52.8,
+        "atl": 72.8,
+        "tsb": -20,
         "fatigue": null,
         "soreness": null,
         "motivation": null,
@@ -101,13 +105,14 @@
         "sleep_secs": 0,
         "sleep_score": 0,
         "resting_hr": 0,
-        "hrv": 0
+        "hrv": 0,
+        "respiration": 0
       },
       {
-        "date": "2026-10-02",
-        "ctl": 53.9,
-        "atl": 45.7,
-        "tsb": 8.2,
+        "date": "2026-12-20",
+        "ctl": 54,
+        "atl": 77.1,
+        "tsb": -23,
         "fatigue": null,
         "soreness": null,
         "motivation": null,
@@ -117,13 +122,14 @@
         "sleep_secs": 0,
         "sleep_score": 0,
         "resting_hr": 0,
-        "hrv": 0
+        "hrv": 0,
+        "respiration": 0
       },
       {
-        "date": "2026-10-03",
-        "ctl": 53.3,
-        "atl": 43,
-        "tsb": 10.3,
+        "date": "2026-12-21",
+        "ctl": 54.8,
+        "atl": 78.5,
+        "tsb": -23.7,
         "fatigue": null,
         "soreness": null,
         "motivation": null,
@@ -133,17 +139,18 @@
         "sleep_secs": 0,
         "sleep_score": 0,
         "resting_hr": 0,
-        "hrv": 0
+        "hrv": 0,
+        "respiration": 0
       }
     ],
     "map": {
-      "watts": 415,
+      "watts": 360,
       "computedFrom": {
         "metric": "best_60s",
-        "activityId": "i165853469",
-        "activityName": "MAP ramp test 2026-07-15",
-        "activityDate": "2026-07-15",
-        "daysAgo": 80
+        "activityId": "i210654828",
+        "activityName": "MAP ramp test",
+        "activityDate": "2026-11-16",
+        "daysAgo": 35
       }
     },
     "mapZones": [
@@ -153,89 +160,89 @@
         "lowPct": 0,
         "highPct": 40,
         "lowW": 0,
-        "highW": 166,
+        "highW": 144,
         "pctText": "0–40%",
-        "wattText": "0–166 W"
+        "wattText": "0–144 W"
       },
       {
         "name": "L1",
         "label": "Long and/or steady rides, easier group rides (~1–6 h)",
         "lowPct": 40,
         "highPct": 55,
-        "lowW": 166,
-        "highW": 228,
+        "lowW": 144,
+        "highW": 198,
         "pctText": "40–55%",
-        "wattText": "166–228 W"
+        "wattText": "144–198 W"
       },
       {
         "name": "L2",
         "label": "Core endurance, quality group rides, paceline (~1–4 h)",
         "lowPct": 50,
         "highPct": 65,
-        "lowW": 208,
-        "highW": 270,
+        "lowW": 180,
+        "highW": 234,
         "pctText": "50–65%",
-        "wattText": "208–270 W"
+        "wattText": "180–234 W"
       },
       {
         "name": "L3",
         "label": "Moderate endurance / hard tempo / harder group rides (~30–120 min)",
         "lowPct": 60,
         "highPct": 70,
-        "lowW": 249,
-        "highW": 291,
+        "lowW": 216,
+        "highW": 252,
         "pctText": "60–70%",
-        "wattText": "249–291 W"
+        "wattText": "216–252 W"
       },
       {
         "name": "L4",
         "label": "Intensive endurance / long climbs / shorter road races (~10–60 min)",
         "lowPct": 65,
         "highPct": 75,
-        "lowW": 270,
-        "highW": 311,
+        "lowW": 234,
+        "highW": 270,
         "pctText": "65–75%",
-        "wattText": "270–311 W"
+        "wattText": "234–270 W"
       },
       {
         "name": "L5",
         "label": "Threshold tolerance / TTs / climbs / crits / track (~4–20 min)",
         "lowPct": 70,
         "highPct": 85,
-        "lowW": 291,
-        "highW": 353,
+        "lowW": 252,
+        "highW": 306,
         "pctText": "70–85%",
-        "wattText": "291–353 W"
+        "wattText": "252–306 W"
       },
       {
         "name": "L6",
         "label": "Maximal aerobic / short climbs / pursuit (~1–5 min)",
         "lowPct": 80,
         "highPct": 110,
-        "lowW": 332,
-        "highW": 457,
+        "lowW": 288,
+        "highW": 396,
         "pctText": "80–110%",
-        "wattText": "332–457 W"
+        "wattText": "288–396 W"
       },
       {
         "name": "L7",
         "label": "High-intensity anaerobic / sprint endurance (~20–60 s)",
         "lowPct": 110,
         "highPct": 150,
-        "lowW": 457,
-        "highW": 623,
+        "lowW": 396,
+        "highW": 540,
         "pctText": "110–150%",
-        "wattText": "457–623 W"
+        "wattText": "396–540 W"
       },
       {
         "name": "NMP",
         "label": "Neuromuscular power / max sprints (~5–20 s)",
         "lowPct": 150,
         "highPct": 200,
-        "lowW": 623,
-        "highW": 846,
+        "lowW": 540,
+        "highW": 928,
         "pctText": "150%+",
-        "wattText": "623–846 W"
+        "wattText": "540–928 W"
       }
     ]
   }
