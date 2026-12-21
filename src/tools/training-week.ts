@@ -1,6 +1,11 @@
 import { z } from "zod";
 import { defineTool, READ_ONLY } from "./define.js";
-import { dateString, idOut } from "./common.js";
+import {
+  dateString,
+  idOut,
+  MIDDLE_BAND_FIGURES_TEXT,
+  middleBandRuleShape,
+} from "./common.js";
 
 const getTrainingWeekSummarySchema = z.object({
   weekStart: dateString
@@ -41,13 +46,14 @@ const getTrainingWeekSummaryOutputSchema = z.object({
   }),
   middleBand: z
     .object({
-      lowPctFtp: z.number(),
-      highPctFtp: z.number(),
+      ...middleBandRuleShape,
       ftpRange: z.object({ min: z.number(), max: z.number() }),
       note: z.string().optional(),
       excludedNoFtp: z.number(),
       seconds: z.number(),
       hours: z.number(),
+      blockSeconds: z.number(),
+      blockHours: z.number(),
       fractionOfPowerTime: z.number().nullable(),
     })
     .nullable(),
@@ -73,6 +79,7 @@ const getTrainingWeekSummaryOutputSchema = z.object({
       avgWatts: z.number().nullable(),
       avgHr: z.number().nullable(),
       middleBandSeconds: z.number().nullable(),
+      middleBandBlockSeconds: z.number().nullable(),
       ftp: z.number().nullable(),
       lowW: z.number().nullable(),
       highW: z.number().nullable(),
@@ -100,9 +107,11 @@ export const getTrainingWeekSummaryTool = defineTool({
     "threshold), from recorded power streams, each ride measured against its own FTP " +
     "(the ride's icu_ftp, else the athlete's current). ftpRange is the min/max " +
     "FTP used; a note appears when the week spans an FTP change; excludedNoFtp " +
-    "counts power rides with no FTP from any source. middleBand is null when no " +
-    "ride contributed. Each completed activity carries its own " +
-    "middleBandSeconds, ftp, lowW and highW (all null without power or FTP). " +
+    "counts power rides with no FTP from any source. " +
+    MIDDLE_BAND_FIGURES_TEXT +
+    "middleBand is null when no ride contributed. Each completed activity " +
+    "carries its own middleBandSeconds, middleBandBlockSeconds, ftp, lowW and " +
+    "highW (all null without power or FTP). " +
     "Returns: { week, totals, middleBand, bySport, fitness: { ctl, atl, tsb }, " +
     "completedActivities: [...], events: [...] }.",
   schema: getTrainingWeekSummarySchema,

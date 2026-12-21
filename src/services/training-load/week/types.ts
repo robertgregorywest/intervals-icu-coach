@@ -2,6 +2,7 @@ import type { IActivitiesApi } from "../../activities/index.js";
 import type { IEventsApi } from "../../events/index.js";
 import type { IWellnessApi } from "../../wellness/index.js";
 import type { IAthleteAnchors } from "../../athlete-anchors/index.js";
+import type { MiddleBandRule } from "../trend/types.js";
 
 export interface TrainingWeekDeps {
   activitiesApi: IActivitiesApi;
@@ -47,6 +48,8 @@ export interface ActivitySummary {
    * Null when the activity has no power or the band could not be framed.
    */
   middleBandSeconds: number | null;
+  /** Of those, the seconds inside Middle-band blocks; null as `middleBandSeconds` is. */
+  middleBandBlockSeconds: number | null;
   /** The FTP this ride was measured against, and its band bounds; null without power or FTP. */
   ftp: number | null;
   lowW: number | null;
@@ -54,17 +57,19 @@ export interface ActivitySummary {
 }
 
 /** The tempo-through-threshold window, as bounds and the week's delivered time in it. */
-export interface WeekMiddleBand {
-  lowPctFtp: number;
-  highPctFtp: number;
+export interface WeekMiddleBand extends MiddleBandRule {
   /** Min and max of the per-ride FTPs of the rides that contributed. */
   ftpRange: { min: number; max: number };
   /** Present when the week spans an FTP change. */
   note?: string;
   /** Power-recorded rides with no FTP from any source, left out of the figures. */
   excludedNoFtp: number;
+  /** Every second of power in the band, Z2 drift and short surges included. */
   seconds: number;
   hours: number;
+  /** In-band seconds counted only from Middle-band blocks: the dose at its block-length floor. */
+  blockSeconds: number;
+  blockHours: number;
   /** Fraction of the power-recorded riding time spent in the band. */
   fractionOfPowerTime: number | null;
 }

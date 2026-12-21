@@ -4,6 +4,7 @@ export { MAX_FORECAST_DAYS } from "./forecast/forecast.js";
 export { MAX_TREND_WEEKS } from "./trend/trend.js";
 export type {
   MiddleBandFigures,
+  MiddleBandRule,
   MiddleBandTrendOptions,
   MiddleBandTrendResult,
   MiddleBandTrendWeek,

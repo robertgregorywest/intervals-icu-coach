@@ -166,6 +166,32 @@ describe("TrainingLoad.summarizeWeek", () => {
       expect(result.completedActivities[1].middleBandSeconds).toBeNull();
     });
 
+    it("counts block time apart from every in-band second, per ride and for the week", async () => {
+      const deps = createDeps();
+      deps.anchors = pinnedAnchors({ athlete: async () => ({ ftp: 200 }) });
+      // A 400 s block at 180 W, then a 100 s gap and a 100 s spell too short to be one.
+      deps.activitiesApi.getActivityStreams = vi.fn().mockResolvedValue({
+        watts: [
+          ...Array(400).fill(180),
+          ...Array(100).fill(100),
+          ...Array(100).fill(180),
+        ],
+      });
+
+      const result = await createTrainingLoad(deps).summarizeWeek("2026-04-27");
+
+      expect(result.middleBand).toMatchObject({
+        blockFloorSeconds: 300,
+        bridgeSeconds: 30,
+        seconds: 500,
+        hours: 0.1,
+        blockSeconds: 400,
+        blockHours: 0.1,
+      });
+      expect(result.completedActivities[0].middleBandBlockSeconds).toBe(400);
+      expect(result.completedActivities[1].middleBandBlockSeconds).toBeNull();
+    });
+
     it("reports no middle band when FTP is unavailable", async () => {
       const deps = createDeps();
       deps.anchors = pinnedAnchors({

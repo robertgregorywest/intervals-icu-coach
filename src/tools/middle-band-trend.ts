@@ -1,6 +1,10 @@
 import { z } from "zod";
 import { defineTool, READ_ONLY } from "./define.js";
-import { dateString } from "./common.js";
+import {
+  dateString,
+  MIDDLE_BAND_FIGURES_TEXT,
+  middleBandRuleShape,
+} from "./common.js";
 import { SPORT_TYPES } from "../types.js";
 import { MAX_TREND_WEEKS } from "../services/training-load/index.js";
 
@@ -26,6 +30,8 @@ const getMiddleBandTrendSchema = z.object({
 const figuresShape = {
   seconds: z.number(),
   hours: z.number(),
+  blockSeconds: z.number(),
+  blockHours: z.number(),
   fractionOfPowerTime: z.number().nullable(),
   ftpRange: z.object({ min: z.number(), max: z.number() }).nullable(),
   note: z.string().optional(),
@@ -37,7 +43,7 @@ const getMiddleBandTrendOutputSchema = z.object({
   oldest: z.string(),
   newest: z.string(),
   sport: z.string().nullable(),
-  band: z.object({ lowPctFtp: z.number(), highPctFtp: z.number() }),
+  band: z.object(middleBandRuleShape),
   weeks: z.array(
     z.object({
       weekStart: z.string(),
@@ -57,6 +63,8 @@ export const getMiddleBandTrendTool = defineTool({
     "exactly get_training_week_summary's middleBand for that week: bucketed " +
     "from recorded power streams, each ride against its own FTP (the ride's " +
     "icu_ftp, else the athlete's current), not from icu_zone_times. " +
+    MIDDLE_BAND_FIGURES_TEXT +
+    "band states the edges and the block rule. " +
     "ftpRange is the min/max FTP used and a note appears when a week spans an " +
     "FTP change; excludedNoFtp counts power rides with no FTP from any source; " +
     "rides counts the rides that contributed. A week with no power-recorded " +
@@ -64,8 +72,9 @@ export const getMiddleBandTrendTool = defineTool({
     "row. Range max " +
     MAX_TREND_WEEKS +
     " weeks. " +
-    "Returns: { oldest, newest, sport, band: { lowPctFtp, highPctFtp }, " +
-    "weeks: [{ weekStart, weekEnd, seconds, hours, fractionOfPowerTime, " +
+    "Returns: { oldest, newest, sport, band: { lowPctFtp, highPctFtp, " +
+    "blockFloorSeconds, bridgeSeconds }, weeks: [{ weekStart, weekEnd, " +
+    "seconds, hours, blockSeconds, blockHours, fractionOfPowerTime, " +
     "ftpRange, note?, excludedNoFtp, rides }], total: { ... } }.",
   schema: getMiddleBandTrendSchema,
   annotations: READ_ONLY,

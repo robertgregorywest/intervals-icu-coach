@@ -2,11 +2,7 @@ import { mondayOf, shiftDate } from "../../../shared/dates.js";
 import { dateRange } from "../../../shared/date-range.js";
 import type { Activity, IActivitiesApi } from "../../activities/index.js";
 import type { IAthleteAnchors } from "../../athlete-anchors/index.js";
-import {
-  MIDDLE_BAND_HIGH_PCT_FTP,
-  MIDDLE_BAND_LOW_PCT_FTP,
-} from "../../../shared/middle-band.js";
-import { measureRides, rollUpBand } from "../middle-band.js";
+import { MIDDLE_BAND_RULE, measureRides, rollUpBand } from "../middle-band.js";
 import type { RideBand } from "../middle-band.js";
 import type {
   MiddleBandFigures,
@@ -56,10 +52,7 @@ export class MiddleBandTrend {
       oldest,
       newest,
       sport: options.sport ?? null,
-      band: {
-        lowPctFtp: MIDDLE_BAND_LOW_PCT_FTP,
-        highPctFtp: MIDDLE_BAND_HIGH_PCT_FTP,
-      },
+      band: MIDDLE_BAND_RULE,
       weeks: weekStarts.map((weekStart) => ({
         weekStart,
         weekEnd: shiftDate(weekStart, 6),
@@ -103,6 +96,8 @@ function figures(rides: RideBand[], span: string): MiddleBandFigures {
   return {
     seconds: 0,
     hours: 0,
+    blockSeconds: 0,
+    blockHours: 0,
     fractionOfPowerTime: null,
     ftpRange: null,
     excludedNoFtp: rides.filter((r) => r.noFtp).length,

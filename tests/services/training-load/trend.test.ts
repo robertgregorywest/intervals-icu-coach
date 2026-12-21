@@ -16,8 +16,15 @@ const ACTIVITIES = [
   ride("a6", "2026-08-20T07:00:00", "Ride", { icu_ftp: 300 }),
 ];
 
-/** 10 min at 250 W and 10 min at 150 W: in the band at 280-300 W FTP, then below it. */
-const WATTS = [...Array(600).fill(250), ...Array(600).fill(150)];
+/**
+ * 10 min at 250 W, 10 min at 150 W, then 2 min at 250 W: a block in the band at
+ * 280-300 W FTP, time below it, and in-band time too short to be a block.
+ */
+const WATTS = [
+  ...Array(600).fill(250),
+  ...Array(600).fill(150),
+  ...Array(120).fill(250),
+];
 const STREAMS: Record<string, number[]> = {
   a1: WATTS,
   a2: [...Array(1200).fill(260), ...Array(300).fill(100)],
@@ -110,14 +117,27 @@ describe("TrainingLoad.getMiddleBandTrend", () => {
         expect(figures).toEqual({
           seconds: 0,
           hours: 0,
+          blockSeconds: 0,
+          blockHours: 0,
           fractionOfPowerTime: null,
           ftpRange: null,
           excludedNoFtp: 0,
         });
       } else {
-        const { lowPctFtp, highPctFtp, ...band } = middleBand;
+        const {
+          lowPctFtp,
+          highPctFtp,
+          blockFloorSeconds,
+          bridgeSeconds,
+          ...band
+        } = middleBand;
         expect(figures).toEqual(band);
-        expect(trend.band).toEqual({ lowPctFtp, highPctFtp });
+        expect(trend.band).toEqual({
+          lowPctFtp,
+          highPctFtp,
+          blockFloorSeconds,
+          bridgeSeconds,
+        });
       }
     }
   });
@@ -132,9 +152,12 @@ describe("TrainingLoad.getMiddleBandTrend", () => {
     expect(weeks[0]).toMatchObject({
       ftpRange: { min: 280, max: 300 },
       rides: 2,
-      // a1: 600 s at 250 W (in 213-297 W); a2: 1200 s at 260 W (in 228-318 W).
-      seconds: 1800,
-      fractionOfPowerTime: Math.round((1800 / 2700) * 1000) / 1000,
+      // a1: 600 + 120 s at 250 W (in 213-297 W), only the 600 s a block;
+      // a2: 1200 s at 260 W (in 228-318 W), all one block.
+      seconds: 1920,
+      blockSeconds: 1800,
+      blockHours: 0.5,
+      fractionOfPowerTime: 0.681,
     });
     expect(weeks[0].note).toMatch(/week spans an FTP change \(280-300 W\)/);
   });
@@ -151,6 +174,8 @@ describe("TrainingLoad.getMiddleBandTrend", () => {
         weekEnd: "2026-08-16",
         seconds: 0,
         hours: 0,
+        blockSeconds: 0,
+        blockHours: 0,
         fractionOfPowerTime: null,
         ftpRange: null,
         excludedNoFtp: 0,
@@ -186,10 +211,16 @@ describe("TrainingLoad.getMiddleBandTrend", () => {
     const sum = (key: keyof MiddleBandFigures) =>
       trend.weeks.reduce((t, w) => t + (w[key] as number), 0);
     expect(trend.total.seconds).toBe(sum("seconds"));
+    expect(trend.total.blockSeconds).toBe(sum("blockSeconds"));
     expect(trend.total.rides).toBe(sum("rides"));
     expect(trend.total.ftpRange).toEqual({ min: 280, max: 300 });
     expect(trend.total.note).toMatch(/range spans an FTP change/);
-    expect(trend.band).toEqual({ lowPctFtp: 76, highPctFtp: 106 });
+    expect(trend.band).toEqual({
+      lowPctFtp: 76,
+      highPctFtp: 106,
+      blockFloorSeconds: 300,
+      bridgeSeconds: 30,
+    });
   });
 
   it("counts only the requested sport", async () => {

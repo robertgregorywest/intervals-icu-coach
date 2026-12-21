@@ -2,6 +2,10 @@ import { z } from "zod";
 import { normalizeActivityId } from "../shared/activity-id.js";
 import { isCalendarDate } from "../shared/dates.js";
 import { ZONE_NAMES } from "../shared/map-zones.js";
+import {
+  MIDDLE_BAND_BLOCK_FLOOR_SECONDS,
+  MIDDLE_BAND_BRIDGE_SECONDS,
+} from "../shared/middle-band.js";
 
 export const CHARACTER_LIMIT = 25_000;
 export const DEFAULT_LIST_LIMIT = 50;
@@ -22,6 +26,27 @@ export const activityIdField = z
 
 /** An activity ID in a response: not normalised, either form may appear. */
 export const idOut = z.union([z.number(), z.string()]);
+
+/**
+ * What a middle-band figure's `seconds` and `blockSeconds` each count, for the
+ * two Tools that report both; built from the constants that define the block.
+ */
+export const MIDDLE_BAND_FIGURES_TEXT =
+  "seconds/hours count every second of power in the band, so Z2 ridden near " +
+  "its top and short climbs count too. blockSeconds/blockHours count only the " +
+  "in-band seconds inside a middle-band block: a stretch of at least " +
+  `${MIDDLE_BAND_BLOCK_FLOOR_SECONDS / 60} min that averages in the band, ` +
+  `carrying across dips, coasts and surges out of it of up to ` +
+  `${MIDDLE_BAND_BRIDGE_SECONDS} s; the excursions themselves are not ` +
+  "counted. blockHours is the middle-band dose at its block-length floor. ";
+
+/** The band and the block rule, as both middle-band Tools state it. */
+export const middleBandRuleShape = {
+  lowPctFtp: z.number(),
+  highPctFtp: z.number(),
+  blockFloorSeconds: z.number(),
+  bridgeSeconds: z.number(),
+};
 
 export const zoneName = z.enum(ZONE_NAMES);
 

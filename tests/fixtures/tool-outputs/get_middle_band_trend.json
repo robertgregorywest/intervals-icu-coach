@@ -9,7 +9,9 @@
     "sport": null,
     "band": {
       "lowPctFtp": 76,
-      "highPctFtp": 106
+      "highPctFtp": 106,
+      "blockFloorSeconds": 300,
+      "bridgeSeconds": 30
     },
     "weeks": [
       {
@@ -23,6 +25,8 @@
         "rides": 7,
         "seconds": 6984,
         "hours": 1.9,
+        "blockSeconds": 5277,
+        "blockHours": 1.5,
         "fractionOfPowerTime": 0.2
       },
       {
@@ -36,6 +40,8 @@
         "rides": 5,
         "seconds": 3863,
         "hours": 1.1,
+        "blockSeconds": 3031,
+        "blockHours": 0.8,
         "fractionOfPowerTime": 0.224
       },
       {
@@ -49,6 +55,8 @@
         "rides": 5,
         "seconds": 10037,
         "hours": 2.8,
+        "blockSeconds": 5436,
+        "blockHours": 1.5,
         "fractionOfPowerTime": 0.354
       },
       {
@@ -62,6 +70,8 @@
         "rides": 6,
         "seconds": 7632,
         "hours": 2.1,
+        "blockSeconds": 5922,
+        "blockHours": 1.6,
         "fractionOfPowerTime": 0.26
       },
       {
@@ -75,6 +85,8 @@
         "rides": 8,
         "seconds": 4004,
         "hours": 1.1,
+        "blockSeconds": 2240,
+        "blockHours": 0.6,
         "fractionOfPowerTime": 0.176
       },
       {
@@ -88,6 +100,8 @@
         "rides": 7,
         "seconds": 5484,
         "hours": 1.5,
+        "blockSeconds": 1834,
+        "blockHours": 0.5,
         "fractionOfPowerTime": 0.187
       },
       {
@@ -101,6 +115,8 @@
         "rides": 6,
         "seconds": 3741,
         "hours": 1,
+        "blockSeconds": 1598,
+        "blockHours": 0.4,
         "fractionOfPowerTime": 0.138
       },
       {
@@ -114,6 +130,8 @@
         "rides": 7,
         "seconds": 2187,
         "hours": 0.6,
+        "blockSeconds": 549,
+        "blockHours": 0.2,
         "fractionOfPowerTime": 0.09
       },
       {
@@ -124,10 +142,12 @@
           "max": 286
         },
         "excludedNoFtp": 0,
-        "rides": 4,
-        "seconds": 460,
-        "hours": 0.1,
-        "fractionOfPowerTime": 0.032
+        "rides": 6,
+        "seconds": 1000,
+        "hours": 0.3,
+        "blockSeconds": 252,
+        "blockHours": 0.1,
+        "fractionOfPowerTime": 0.048
       }
     ],
     "total": {
@@ -137,10 +157,12 @@
       },
       "note": "The range spans an FTP change (286-290 W); each ride was measured against its own FTP.",
       "excludedNoFtp": 0,
-      "rides": 55,
-      "seconds": 44392,
-      "hours": 12.3,
-      "fractionOfPowerTime": 0.195
+      "rides": 57,
+      "seconds": 44932,
+      "hours": 12.5,
+      "blockSeconds": 26139,
+      "blockHours": 7.3,
+      "fractionOfPowerTime": 0.192
     }
   }
 }

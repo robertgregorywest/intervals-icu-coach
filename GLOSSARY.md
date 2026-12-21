@@ -135,8 +135,12 @@ _Avoid_: stress, strain
 _Avoid_: sweet spot (a narrower band inside it), tempo zone
 
 **Middle-band dose**:
-Seconds spent in the Middle band over a session or week; the coaching philosophy's main measure of a build week.
+Seconds spent in the Middle band over a session or week; the coaching philosophy's main measure of a build week. A dose means what its block-length floor says it means, so it is stated with one: counted from Middle-band blocks it is the block time (`blockSeconds`), counted from every in-band second it is the raw time (`seconds`), which Z2 ridden near its top and short climbs inflate.
 _Avoid_: time in zone (it is not a zone — see **Intensity distribution**)
+
+**Middle-band block**:
+A stretch of a ride held in the Middle band: it starts and ends in the band, carries across dips, coasts, surges and dropouts out of it of up to 30 s, lasts at least the 5-min floor, and averages inside the band. Only its in-band seconds count toward the dose, never the excursions it carries. Read from the raw 1 Hz power, not a rolling mean, which falls out of the band at every coast on an outdoor ride.
+_Avoid_: interval (the platform's own detection), effort
 
 **Forecast**:
 The fitness, fatigue and form a set of proposed sessions would produce, carried forward from what the athlete has delivered.
@@ -376,3 +380,4 @@ _Avoid_: client, `IntervalsClient` (the only clients are the HTTP client and the
 - "projection" — a **Projection** is a Tool as one Adapter offers it; a training-load trajectory is a **Forecast**.
 - "basis" — a **Parse basis** says where a prescription was read from, an **Alignment basis** how steps were paired, a **Verdict basis** which power figure judged a step, a template's **Basis** which anchor its percentages read against.
 - "band" — a **Middle band** and a **Partition band** are ranges of watts; a track reading's **Band** is how far it moves across its **Offset interval**.
+- "block" — a **Middle-band block** is a stretch of one ride; a training block is weeks of a season. The middle-band trend traces Middle-band blocks across a training block.

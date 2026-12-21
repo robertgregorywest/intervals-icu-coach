@@ -2,11 +2,7 @@ import { mondayOf, shiftDate } from "../../../shared/dates.js";
 import type { Activity } from "../../activities/index.js";
 import type { WellnessRecord } from "../../wellness/index.js";
 import type { IntervalsEvent } from "../../../types.js";
-import {
-  MIDDLE_BAND_HIGH_PCT_FTP,
-  MIDDLE_BAND_LOW_PCT_FTP,
-} from "../../../shared/middle-band.js";
-import { measureRides, rollUpBand } from "../middle-band.js";
+import { MIDDLE_BAND_RULE, measureRides, rollUpBand } from "../middle-band.js";
 import type {
   ActivitySummary,
   EventSummary,
@@ -46,6 +42,7 @@ export class TrainingWeek {
       completedActivities: activities.map((a, i) => ({
         ...summarizeActivity(a),
         middleBandSeconds: perActivity[i].seconds,
+        middleBandBlockSeconds: perActivity[i].blockSeconds,
         ftp: perActivity[i].ftp,
         lowW: perActivity[i].lowW,
         highW: perActivity[i].highW,
@@ -69,11 +66,7 @@ export class TrainingWeek {
     const { rides: _rides, ...band } = rolled;
     return {
       perActivity,
-      middleBand: {
-        lowPctFtp: MIDDLE_BAND_LOW_PCT_FTP,
-        highPctFtp: MIDDLE_BAND_HIGH_PCT_FTP,
-        ...band,
-      },
+      middleBand: { ...MIDDLE_BAND_RULE, ...band },
     };
   }
 }
@@ -135,7 +128,10 @@ function computeFitnessDelta(wellness: WellnessRecord[]): FitnessDelta | null {
 
 function summarizeActivity(
   a: Activity
-): Omit<ActivitySummary, "middleBandSeconds" | "ftp" | "lowW" | "highW"> {
+): Omit<
+  ActivitySummary,
+  "middleBandSeconds" | "middleBandBlockSeconds" | "ftp" | "lowW" | "highW"
+> {
   const seconds = numericField(a, "moving_time");
   const meters = numericField(a, "distance");
   const source = typeof a.source === "string" ? a.source : null;
