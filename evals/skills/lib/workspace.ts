@@ -14,6 +14,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
+import { git } from "./git.js";
 
 // Paths never copied into a run's workspace: the eval suite and the skill that
 // builds its cases (the agent must not see how it is graded), and trees
@@ -71,7 +72,9 @@ export function buildWorkspace(opts: WorkspaceOptions): string {
 
   const personal = join(opts.caseDir, "personal");
   if (existsSync(personal)) {
-    cpSync(personal, join(ws, "docs", "personal"), { recursive: true });
+    const dst = join(ws, "docs", "personal");
+    cpSync(personal, dst, { recursive: true });
+    commitAll(dst);
   }
 
   // The agent definitions pin their fork to sonnet, which would hide the
@@ -85,6 +88,30 @@ export function buildWorkspace(opts: WorkspaceOptions): string {
     }
   }
   return ws;
+}
+
+/**
+ * Makes the personal files the clean, local-only git repo the skills expect:
+ * they stop when `docs/personal/` is not one, and with no upstream they skip
+ * the pull. The author is fixed, so nobody's git identity reaches the agent.
+ */
+function commitAll(dir: string): void {
+  git(dir, "init", "--quiet", "--initial-branch=main");
+  git(dir, "add", "--all");
+  git(
+    dir,
+    "-c",
+    "user.name=eval",
+    "-c",
+    "user.email=eval@example.invalid",
+    "-c",
+    "commit.gpgsign=false",
+    "-c",
+    "core.hooksPath=/dev/null",
+    "commit",
+    "--quiet",
+    "--message=Scenario"
+  );
 }
 
 function isSymlink(path: string): boolean {
