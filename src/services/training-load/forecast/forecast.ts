@@ -219,13 +219,13 @@ export class TrainingLoadForecast {
     const base = {
       date,
       name: event.name,
-      type: event.type,
+      type: event.type ?? undefined,
       eventId: event.id,
       origin: "planned" as const,
       durationSeconds: event.moving_time ?? event.workout_doc?.duration,
     };
 
-    if (UNMODELLED_SPORTS.has(event.type)) {
+    if (UNMODELLED_SPORTS.has(event.type ?? "")) {
       return { ...base, load: 0, source: "unmodelled-strength" };
     }
 

@@ -81,7 +81,8 @@ export interface IntervalsEvent {
   uid?: string;
   category: EventCategory;
   start_date_local: string;
-  type: SportType;
+  /** Null on calendar markers (holiday, season start), which have no sport. */
+  type: SportType | null;
   name: string;
   description: string;
   external_id?: string;

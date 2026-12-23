@@ -326,6 +326,24 @@ describe("forecast — merging with the calendar", () => {
     ).not.toThrow();
   });
 
+  it("counts a race with no sport set, leaving its type out", async () => {
+    const { result } = await run(
+      {},
+      {
+        events: [
+          ride("2026-08-11", {
+            category: "RACE_B",
+            type: null,
+            icu_training_load: 90,
+          }),
+        ],
+      }
+    );
+    expect(result.sessions).toHaveLength(1);
+    expect(result.sessions[0].load).toBe(90);
+    expect(result.sessions[0].type).toBeUndefined();
+  });
+
   it("ignores work outside the window", async () => {
     const { result } = await run({
       sessions: [{ date: "2026-09-01", load: 200 }],
