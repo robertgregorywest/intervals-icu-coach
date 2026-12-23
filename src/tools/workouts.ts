@@ -2,7 +2,12 @@ import { z } from "zod";
 import { SPORT_TYPES } from "../types.js";
 import { defineTool, UPSERT } from "./define.js";
 import type { ScheduledWorkouts } from "../services/workout-scheduling/index.js";
-import { colorField, dateString, externalIdField } from "./common.js";
+import {
+  colorField,
+  dateString,
+  externalIdField,
+  STRENGTH_NAME_TEXT,
+} from "./common.js";
 import { OPEN_ENDED_WORK_WORDS, WORK_WORDS } from "../shared/work-words.js";
 
 const sportTypeEnum = z.enum(SPORT_TYPES);
@@ -158,7 +163,7 @@ export const scheduleLibraryWorkoutTool = defineTool({
 });
 
 const createStrengthWorkoutSchema = z.object({
-  name: z.string().describe("Strength session name"),
+  name: z.string().describe(`Strength session name; ${STRENGTH_NAME_TEXT}`),
   date: dateString.describe("Date in YYYY-MM-DD format"),
   description: z
     .string()

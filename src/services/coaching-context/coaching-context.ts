@@ -10,6 +10,7 @@ import type {
   FitnessSnapshot,
   WellnessTrendPoint,
 } from "./types.js";
+import { formZone } from "../../shared/form-zone.js";
 import { round } from "../../shared/round.js";
 
 export interface CoachingContextDeps {
@@ -112,6 +113,7 @@ function summarizeTrend(records: WellnessRecord[]): WellnessTrendPoint[] {
         ctl: round(ctl, 1),
         atl: round(atl, 1),
         tsb: round(ctl - atl, 1),
+        form_zone: formZone(ctl, atl),
         fatigue: r.fatigue,
         soreness: r.soreness,
         motivation: r.motivation,
@@ -136,6 +138,7 @@ function pickFitnessSnapshot(trend: WellnessTrendPoint[]): FitnessSnapshot {
       ctl: null,
       atl: null,
       tsb: null,
+      form_zone: null,
       ramp_rate: null,
     };
   }
@@ -148,6 +151,7 @@ function pickFitnessSnapshot(trend: WellnessTrendPoint[]): FitnessSnapshot {
     ctl: last.ctl,
     atl: last.atl,
     tsb: last.tsb,
+    form_zone: last.form_zone,
     ramp_rate: rampRate,
   };
 }

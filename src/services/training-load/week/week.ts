@@ -13,6 +13,7 @@ import type {
   WeekMiddleBand,
 } from "./types.js";
 import type { RideBand } from "../middle-band.js";
+import { formZone } from "../../../shared/form-zone.js";
 import { round } from "../../../shared/round.js";
 
 export class TrainingWeek {
@@ -122,6 +123,10 @@ function computeFitnessDelta(wellness: WellnessRecord[]): FitnessDelta | null {
     tsb: {
       start: round(first.ctl - first.atl, 1),
       end: round(last.ctl - last.atl, 1),
+    },
+    formZone: {
+      start: formZone(first.ctl, first.atl),
+      end: formZone(last.ctl, last.atl),
     },
   };
 }

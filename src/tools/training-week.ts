@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { FORM_ZONES } from "../shared/form-zone.js";
 import { defineTool, READ_ONLY } from "./define.js";
 import {
   dateString,
@@ -32,6 +33,10 @@ const fitnessDeltaShape = z
     tsb: z.object({
       start: z.number(),
       end: z.number(),
+    }),
+    formZone: z.object({
+      start: z.enum(FORM_ZONES),
+      end: z.enum(FORM_ZONES),
     }),
   })
   .nullable();
@@ -112,7 +117,7 @@ export const getTrainingWeekSummaryTool = defineTool({
     "middleBand is null when no ride contributed. Each completed activity " +
     "carries its own middleBandSeconds, middleBandBlockSeconds, ftp, lowW and " +
     "highW (all null without power or FTP). " +
-    "Returns: { week, totals, middleBand, bySport, fitness: { ctl, atl, tsb }, " +
+    "Returns: { week, totals, middleBand, bySport, fitness: { ctl, atl, tsb, formZone }, " +
     "completedActivities: [...], events: [...] }.",
   schema: getTrainingWeekSummarySchema,
   annotations: READ_ONLY,

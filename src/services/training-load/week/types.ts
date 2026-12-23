@@ -2,6 +2,7 @@ import type { IActivitiesApi } from "../../activities/index.js";
 import type { IEventsApi } from "../../events/index.js";
 import type { IWellnessApi } from "../../wellness/index.js";
 import type { IAthleteAnchors } from "../../athlete-anchors/index.js";
+import type { FormZone } from "../../../shared/form-zone.js";
 import type { MiddleBandRule } from "../trend/types.js";
 
 export interface TrainingWeekDeps {
@@ -30,6 +31,7 @@ export interface FitnessDelta {
   ctl: { start: number; end: number; delta: number };
   atl: { start: number; end: number; delta: number };
   tsb: { start: number; end: number };
+  formZone: { start: FormZone; end: FormZone };
 }
 
 export interface ActivitySummary {

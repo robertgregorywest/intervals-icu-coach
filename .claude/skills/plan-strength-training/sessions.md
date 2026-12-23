@@ -62,7 +62,7 @@ Loaded Jump Squat    4×3   fast      (RFD / fast-twitch, low fatigue)
 
 `create_strength_workout`:
 
-- name: `Strength — Maintain (Specific Prep)`
+- name: `Strength — Force, maintain (Specific Prep)`
 - description: the four lines above.
 
 ---

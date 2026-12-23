@@ -3,6 +3,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { TOOLS } from "../src/registry.js";
+import { strengthKind } from "../src/shared/strength-words.js";
 import { WORK_WORDS } from "../src/shared/work-words.js";
 import { createPrescription } from "../src/services/prescription/index.js";
 import { createWorkoutParser } from "../src/services/workout-parser/index.js";
@@ -140,5 +141,21 @@ describe("the worked examples a composer copies label every hard step", () => {
       read.unreviewable.map((s) => s.label ?? `(unlabelled ${s.index})`),
       "hard steps no review will judge"
     ).toEqual([]);
+  });
+});
+
+describe("every strength template's name says whether it is heavy or light", () => {
+  const names = [
+    ...read(".claude/skills/plan-strength-training/sessions.md").matchAll(
+      /^- name: `(Strength[^`]*)`/gm
+    ),
+  ].map((m) => m[1]!);
+
+  it("finds the templates", () => {
+    expect(names.length).toBeGreaterThanOrEqual(3);
+  });
+
+  it.each(names)("%s", (name) => {
+    expect(strengthKind(name)).toBeDefined();
   });
 });

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { defineTool, READ_ONLY } from "./define.js";
 import { idOut } from "./common.js";
+import { FORM_ZONES } from "../shared/form-zone.js";
 import { DEFAULT_DAYS, MAX_DAYS } from "../services/coaching-context/index.js";
 
 const getCoachingContextSchema = z.object({
@@ -55,6 +56,7 @@ const getCoachingContextOutputSchema = z.object({
     ctl: z.number().nullable(),
     atl: z.number().nullable(),
     tsb: z.number().nullable(),
+    form_zone: z.enum(FORM_ZONES).nullable(),
     ramp_rate: z.number().nullable(),
   }),
   wellnessTrend: z.array(
@@ -63,6 +65,7 @@ const getCoachingContextOutputSchema = z.object({
       ctl: z.number(),
       atl: z.number(),
       tsb: z.number(),
+      form_zone: z.enum(FORM_ZONES),
       fatigue: z.number().nullable(),
       soreness: z.number().nullable(),
       motivation: z.number().nullable(),
@@ -98,7 +101,7 @@ export const getCoachingContextTool = defineTool({
     "Get one snapshot of the athlete's current coaching state: profile, " +
     "fitness, wellness trend, MAP and MAP zones. It holds the profile " +
     "(FTP, LTHR, max/resting HR, weight, HR/pace zones), today's fitness " +
-    "(CTL, ATL, TSB, ramp rate), a wellness trend (default 7d, max 30d) " +
+    "(CTL, ATL, TSB and its form_zone on the Intervals.icu fitness chart, ramp rate), a wellness trend (default 7d, max 30d) " +
     "with subjective metrics (fatigue, soreness, motivation, mood, sleep) and " +
     "overnight readings (resting HR, HRV, respiration in breaths/min), " +
     "a derived MAP (Maximal Aerobic Power) value, and mapZones — MAP-anchored " +

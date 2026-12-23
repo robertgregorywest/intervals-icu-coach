@@ -52,7 +52,12 @@ Hard constraints the coach should **always** respect.
 - Z2 NP cap **≤ 75% FTP** — just below the middle band (76% FTP). Compute from live FTP, never a
   cached wattage. Short excursions fine if NP stays capped. Not %MAP: CycleCoach's L2 (50–65% MAP)
   assumes a typical FTP:MAP, and at a low ratio its top is ~94% FTP — tempo, not Z2.
-- **No high-intensity day after heavy strength.**
+- **No high-intensity day after heavy strength.** Heavy is the force session (Gym A); the lighter
+  power session (Gym B) is a caution, not a bar. → [strength.md](strength.md)
+- **Day order, in load weeks** — a day off follows the hardest day available; no more than two hard
+  days in a row, a gym day counting as hard; two light days in a row need a reason; gym sessions
+  sit at least 48 h apart. An exception is fine with a stated reason.
+  → [structure.md](structure.md)
 - **VO₂ work is prescribed and judged on power** — %MAP, never %FTP. Heart rate checks the
   stimulus (the final rep or series reaching ≥90% HRmax) and is never the outcome.
 - **Two-a-days only** on weekends or work-from-home days.

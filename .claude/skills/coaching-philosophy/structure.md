@@ -68,6 +68,35 @@ State the floor whenever the target is stated.
 Anchor hard days when fresh; place key work before long. Progress **one variable at a time**
 (duration _or_ intensity, not both).
 
+## Day order
+
+Two orders of the same sessions cost the same load and forecast almost the same week, so the load
+number never shows a poor one. These hold in **load weeks**; recovery and taper weeks are light on
+purpose.
+
+- **A day off follows the hardest day available.** The day off is the week's deepest recovery, so it
+  goes where the most fatigue is. An easy day directly before it spends that recovery on a day that
+  needed little.
+- **No more than two hard days in a row.** A gym day counts as hard, whatever the ride beside it.
+- **Two light days in a row need a reason.** A prompt, not a ban: it is often a hard day that could
+  have been spread better.
+- **At least 48 h between gym sessions**, judged by date: Monday and Wednesday, never Monday and
+  Tuesday.
+
+Work, family, travel and readiness are all valid reasons for an exception. State it in one line.
+
+**What each day counts as** (`forecast_training_load` labels days by these definitions):
+
+| Day          | Planned as                                                                                    |
+| ------------ | --------------------------------------------------------------------------------------------- |
+| **Hard**     | any gym session, a race, 10 min or more at or above 76% FTP, or a high-intensity day          |
+| **Moderate** | none of those, but 2.5 h or more of riding. Neither hard nor light: it breaks a run of either |
+| **Easy**     | any other ride. A short sprint set or a 3-min submaximal test leaves an easy day easy         |
+| **Off**      | nothing planned                                                                               |
+| **Light**    | easy or off                                                                                   |
+
+A **high-intensity** day is a race, or 5 min or more above the middle band (106% FTP).
+
 ## Vary the format, not the dose
 
 The same session at the same workload, repeated indefinitely, plateaus (Stern, 2026). It is a

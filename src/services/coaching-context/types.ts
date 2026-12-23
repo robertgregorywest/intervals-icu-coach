@@ -1,6 +1,7 @@
 import type { AthleteProfile } from "../athlete/index.js";
 import type { WellnessRecord } from "../wellness/index.js";
 import type { MapInfo } from "../map/index.js";
+import type { FormZone } from "../../shared/form-zone.js";
 import type { ZoneRow } from "../athlete-anchors/index.js";
 
 export interface AthleteSnapshot {
@@ -24,6 +25,7 @@ export interface FitnessSnapshot {
   ctl: number | null;
   atl: number | null;
   tsb: number | null;
+  form_zone: FormZone | null;
   ramp_rate: number | null;
 }
 
@@ -32,6 +34,7 @@ export interface WellnessTrendPoint {
   ctl: number;
   atl: number;
   tsb: number;
+  form_zone: FormZone;
   fatigue: number | null;
   soreness: number | null;
   motivation: number | null;

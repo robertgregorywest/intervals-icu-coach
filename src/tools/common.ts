@@ -1,3 +1,7 @@
+import {
+  HEAVY_STRENGTH_WORDS,
+  LIGHT_STRENGTH_WORDS,
+} from "../shared/strength-words.js";
 import { z } from "zod";
 import { normalizeActivityId } from "../shared/activity-id.js";
 import { isCalendarDate } from "../shared/dates.js";
@@ -129,3 +133,9 @@ export function listEnvelopeShape<T extends z.ZodTypeAny>(
     [itemsKey]: z.array(itemSchema),
   };
 }
+
+/** How a gym session's name declares it heavy or light, for every schema that takes one. */
+export const STRENGTH_NAME_TEXT =
+  `a name containing ${HEAVY_STRENGTH_WORDS.join(" or ")} declares it heavy, ` +
+  `one containing ${LIGHT_STRENGTH_WORDS.join(", ")} light; ` +
+  "forecast_training_load reads high-intensity work the day after against it.";

@@ -4,10 +4,17 @@ import { defineTool, READ_ONLY } from "./define.js";
 import { SPORT_TYPES } from "../types.js";
 import { MAX_FORECAST_DAYS } from "../services/training-load/index.js";
 import { round } from "../shared/round.js";
+import { FORM_ZONES } from "../shared/form-zone.js";
+import { STRENGTH_NAME_TEXT } from "./common.js";
 
 const proposedSessionSchema = z.object({
   date: dateString.describe("Date of the session, YYYY-MM-DD."),
-  name: z.string().optional().describe("Label for the session in the result."),
+  name: z
+    .string()
+    .optional()
+    .describe(
+      `Label for the session in the result. For strength, ${STRENGTH_NAME_TEXT}`
+    ),
   description: z
     .string()
     .optional()
@@ -22,7 +29,8 @@ const proposedSessionSchema = z.object({
     .optional()
     .describe(
       "Training load to assume, for a session whose shape is not yet decided " +
-        '("assume 180 for the club run"). Ignored when description is given.'
+        '("assume 180 for the club run"). Ignored when description is given. ' +
+        "0 makes the date a day off, clearing whatever was planned."
     ),
   durationSeconds: z
     .number()
@@ -76,6 +84,24 @@ const forecastTrainingLoadSchema = z.object({
       "Threshold to resolve targets against, instead of the athlete's own. " +
         "The result names whichever was used."
     ),
+  maxRollingRamp: z
+    .number()
+    .positive()
+    .optional()
+    .describe(
+      "The athlete's limit on the rolling 7-day CTL ramp, from their season " +
+        "plan. Days over it are flagged; without it only the peak is reported. " +
+        "Not the calendar-week limit: one long ride can spike the rolling ramp " +
+        "inside a week that stays under it."
+    ),
+  recoveryWeeks: z
+    .array(dateString)
+    .optional()
+    .describe(
+      "Any date in each recovery or taper week of the window. The day-order " +
+        "flags apply to load weeks only, so they skip these; " +
+        "high-intensity-after-heavy-strength still applies."
+    ),
 });
 
 const streamGapShape = z.object({
@@ -116,6 +142,24 @@ const forecastTrainingLoadOutputSchema = z.object({
       atl: z.number(),
       tsb: z.number(),
       ramp: z.number().optional(),
+      formZone: z.enum(FORM_ZONES),
+      label: z.enum(["hard", "moderate", "easy", "off", "unclassified"]),
+    })
+  ),
+  peakRollingRamp: z.object({ date: z.string(), ramp: z.number() }).nullable(),
+  flags: z.array(
+    z.object({
+      rule: z.enum([
+        "high-risk-form",
+        "rolling-ramp-over-limit",
+        "easy-day-before-day-off",
+        "hard-days-in-a-row",
+        "light-days-in-a-row",
+        "high-intensity-after-heavy-strength",
+        "gym-sessions-under-48h",
+      ]),
+      dates: z.array(z.string()),
+      detail: z.string(),
     })
   ),
   weeks: z.array(
@@ -174,10 +218,20 @@ export const forecastTrainingLoadTool = defineTool({
     "session states where its load came from — never mistake a forecast " +
     "figure for one the platform computed. A session whose source is " +
     "'underivable' contributes nothing — a gap in the week, not a zero. " +
+    "Each day carries its formZone (Intervals.icu's fitness-chart zones: " +
+    "transition, fresh, grey, optimal, high-risk) and a label: hard, moderate, " +
+    "easy, off, or unclassified when a session can't be read, as with a bare " +
+    "`load`. flags names the days that need a reason: high-risk form, rolling " +
+    "7-day ramp over maxRollingRamp, an easy day before a day off, more than " +
+    "two hard days or two or more light days in a row, high intensity after " +
+    "heavy strength, gym sessions under 48 h apart. A flag never blocks a write. " +
+    "peakRollingRamp is the window's highest rolling 7-day ramp, which " +
+    "weeks[].ramp can hide. " +
     "Window max " +
     MAX_FORECAST_DAYS +
     " days. " +
-    "Returns: { oldest, newest, basis, days: [{ date, load, ctl, atl, tsb, ramp }], " +
+    "Returns: { oldest, newest, basis, days: [{ date, load, ctl, atl, tsb, ramp, formZone, label }], " +
+    "peakRollingRamp: { date, ramp }, flags: [{ rule, dates, detail }], " +
     "weeks: [{ weekStart, load, durationSeconds, ctlStart, ctlEnd, ramp, complete }], " +
     "sessions: [{ date, name, origin, load, source, ... }], notes }.",
   schema: forecastTrainingLoadSchema,
@@ -190,6 +244,8 @@ export const forecastTrainingLoadTool = defineTool({
       sessions: args.sessions,
       seed: args.seed,
       ftp: args.ftp,
+      maxRollingRamp: args.maxRollingRamp,
+      recoveryWeeks: args.recoveryWeeks,
     });
 
     // Rounded for reading, not for arithmetic — the model carried full precision
@@ -209,7 +265,14 @@ export const forecastTrainingLoadTool = defineTool({
         atl: round(d.atl, 2),
         tsb: round(d.tsb, 2),
         ...(d.ramp !== undefined ? { ramp: round(d.ramp, 2) } : {}),
+        formZone: d.formZone,
+        label: d.label,
       })),
+      peakRollingRamp: result.peakRollingRamp && {
+        date: result.peakRollingRamp.date,
+        ramp: round(result.peakRollingRamp.ramp, 2),
+      },
+      flags: result.flags,
       weeks: result.weeks.map((w) => ({
         ...w,
         ctlStart: round(w.ctlStart, 2),

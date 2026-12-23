@@ -1,6 +1,7 @@
 import type { IntervalsEvent, SportType } from "../../../types.js";
 import type { StreamGap } from "./load.js";
 import type { TrajectoryDay } from "./trajectory.js";
+import type { FormZone } from "../../../shared/form-zone.js";
 
 /** A session the caller wants to see the effect of, before writing it. */
 export interface ProposedSession {
@@ -53,6 +54,35 @@ export interface ForecastSession {
   note?: string;
 }
 
+/**
+ * What a day asks of the athlete. `unclassified` is a day whose sessions can't
+ * be read — a bare load, a step with no power target.
+ */
+export type DayLabel = "hard" | "moderate" | "easy" | "off" | "unclassified";
+
+export interface ForecastDay extends TrajectoryDay {
+  /** On modelled load only: a day after heavy lifting is likelier more tiring. */
+  formZone: FormZone;
+  label: DayLabel;
+}
+
+export type FlagRule =
+  | "high-risk-form"
+  | "rolling-ramp-over-limit"
+  | "easy-day-before-day-off"
+  | "hard-days-in-a-row"
+  | "light-days-in-a-row"
+  | "high-intensity-after-heavy-strength"
+  | "gym-sessions-under-48h";
+
+/** Something in the plan that needs a reason. Never a refusal. */
+export interface ForecastFlag {
+  rule: FlagRule;
+  /** The days involved; a sequence may start or end just outside the window. */
+  dates: string[];
+  detail: string;
+}
+
 export interface ForecastWeek {
   /** Monday. */
   weekStart: string;
@@ -88,7 +118,14 @@ export interface ForecastResult {
   oldest: string;
   newest: string;
   basis: ForecastBasis;
-  days: TrajectoryDay[];
+  days: ForecastDay[];
+  /**
+   * The highest rolling 7-day ramp in the window. Not the calendar-week ramp:
+   * one long ride can spike this while its week stays under the limit. Null
+   * when no day has a week of fitness behind it.
+   */
+  peakRollingRamp: { date: string; ramp: number } | null;
+  flags: ForecastFlag[];
   weeks: ForecastWeek[];
   sessions: ForecastSession[];
   /** Standing caveats — what the model does not model. */
@@ -106,6 +143,10 @@ export interface ForecastOptions {
   seed?: { ctl: number; atl: number };
   /** Threshold to resolve targets against, instead of the athlete's own. */
   ftp?: number;
+  /** The athlete's limit on the rolling 7-day ramp; without one, none is flagged. */
+  maxRollingRamp?: number;
+  /** Any date in each recovery or taper week, where day order isn't judged. */
+  recoveryWeeks?: string[];
 }
 
 export type { StreamGap, TrajectoryDay, IntervalsEvent };

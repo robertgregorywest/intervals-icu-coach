@@ -112,6 +112,7 @@ describe("buildCoachingContext", () => {
       ctl: 64,
       atl: 50,
       tsb: 14,
+      form_zone: "fresh",
       ramp_rate: round1((64 - 60) / 3),
     });
     expect(ctx.wellnessTrend).toHaveLength(3);
@@ -165,6 +166,7 @@ describe("buildCoachingContext", () => {
       ctl: null,
       atl: null,
       tsb: null,
+      form_zone: null,
       ramp_rate: null,
     });
     expect(ctx.wellnessTrend).toEqual([]);

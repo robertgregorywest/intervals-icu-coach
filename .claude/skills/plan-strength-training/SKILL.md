@@ -82,7 +82,12 @@ One line each; the reasoning and source posts are in [principles.md](principles.
 - **Auto-regulate load by RPE / bar velocity**, never prescribe absolute kg — the athlete's gym
   numbers are not in `get_coaching_context`, and Peden's method is intent-and-velocity led anyway.
 - **Placement:** stack strength on a **hard ride day** (ride AM / gym PM, a few hours apart) so easy
-  days stay truly easy. **No high-intensity bike day _after_ heavy lifting. Never a fatiguing gym
+  days stay truly easy. **No high-intensity bike day _after_ heavy lifting**, and **48 h between gym
+  sessions** — what counts as heavy, and the day-order rules, are the philosophy's
+  ([strength.md](../coaching-philosophy/strength.md),
+  [structure.md](../coaching-philosophy/structure.md) → _Day order_). **Name the session for what it
+  is** (`Force` or `Power`, as in [sessions.md](sessions.md)): the forecast reads heavy or light
+  from the name. **Never a fatiguing gym
   day the day before a track session.** Two-a-days only on weekends / WFH days.
 - **The bike is the priority.** If a session would compromise the quality of a key ride or track
   session, cut it or lighten it — that is the whole point of the method.

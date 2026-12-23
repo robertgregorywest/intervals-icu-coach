@@ -27,8 +27,12 @@ const RESULT: ForecastResult = {
       atl: 57.046887,
       tsb: -1.976492,
       ramp: 1.2345678,
+      formZone: "grey",
+      label: "hard",
     },
   ],
+  peakRollingRamp: { date: "2026-08-10", ramp: 1.2345678 },
+  flags: [],
   weeks: [
     {
       weekStart: "2026-08-10",
@@ -77,6 +81,8 @@ describe("forecast_training_load tool", () => {
       sessions: [{ date: "2026-08-11", description: "- 60m 200w" }],
       seed: { ctl: 50, atl: 40 },
       ftp: 300,
+      maxRollingRamp: 6.5,
+      recoveryWeeks: ["2026-08-12"],
     });
     expect(services.trainingLoad.forecast).toHaveBeenCalledWith({
       oldest: "2026-08-10",
@@ -84,6 +90,8 @@ describe("forecast_training_load tool", () => {
       sessions: [{ date: "2026-08-11", description: "- 60m 200w" }],
       seed: { ctl: 50, atl: 40 },
       ftp: 300,
+      maxRollingRamp: 6.5,
+      recoveryWeeks: ["2026-08-12"],
     });
   });
 
@@ -106,6 +114,7 @@ describe("forecast_training_load tool", () => {
       tsb: -1.98,
       ramp: 1.23,
     });
+    expect(out.peakRollingRamp).toEqual({ date: "2026-08-10", ramp: 1.23 });
     // Normalised power to the watt, as the platform reports it.
     expect(out.sessions[0].normalizedPower).toBe(226);
     expect(out.sessions[0].intensityFactor).toBe(0.792);

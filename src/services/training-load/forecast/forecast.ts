@@ -12,11 +12,21 @@ import {
   eachDate,
   project,
   shiftDate,
+  type TrajectoryDay,
 } from "./trajectory.js";
 import { mondayOf } from "../../../shared/dates.js";
 import { dateRange } from "../../../shared/date-range.js";
+import { formZone } from "../../../shared/form-zone.js";
+import { strengthKind } from "../../../shared/strength-words.js";
+import {
+  EDGE_DAYS,
+  readDayOrder,
+  rideDemand,
+  type SessionDemand,
+} from "./day-order.js";
 import type {
   ForecastBasis,
+  ForecastFlag,
   ForecastOptions,
   ForecastResult,
   ForecastSession,
@@ -49,6 +59,10 @@ const STRENGTH_NOTE =
   "Strength sessions contribute no load, matching Intervals.icu, which assigns " +
   "none either. A block running two gym sessions a week is therefore " +
   "under-read on fatigue by this forecast — a stated limit, not a modelling claim.";
+
+const FORM_ZONE_NOTE =
+  "Form zones count modelled load only. Strength has none, so a day after " +
+  "heavy lifting is likely more tiring than its zone suggests.";
 
 export interface ForecastDeps {
   eventsApi: IEventsApi;
@@ -92,7 +106,10 @@ export class TrainingLoadForecast {
 
     const [athlete, events, wellness] = await Promise.all([
       this.deps.anchors.getAthleteAnchors(),
-      this.deps.eventsApi.getEvents(oldest, newest),
+      this.deps.eventsApi.getEvents(
+        shiftDate(oldest, -EDGE_DAYS),
+        shiftDate(newest, EDGE_DAYS)
+      ),
       this.deps.wellnessApi.getWellness(historyStart, seedDate),
     ]);
 
@@ -169,15 +186,86 @@ export class TrainingLoadForecast {
       historyDays: wellness.length,
     };
 
+    const demands = this.assembleDemands(
+      events,
+      options.sessions ?? [],
+      anchors
+    );
+    const order = readDayOrder({
+      dates,
+      demands,
+      recoveryWeeks: options.recoveryWeeks,
+    });
+
     return {
       oldest,
       newest,
       basis,
-      days,
+      days: days.map((d) => ({
+        ...d,
+        formZone: formZone(d.ctl, d.atl),
+        label: order.labels.get(d.date)!,
+      })),
+      peakRollingRamp: peakRamp(days),
+      flags: [...loadFlags(days, options.maxRollingRamp), ...order.flags],
       weeks: rollUpWeeks(days, sessions, seed.ctl, oldest, newest),
       sessions,
-      notes: [STRENGTH_NOTE],
+      notes: [
+        STRENGTH_NOTE,
+        FORM_ZONE_NOTE,
+        ...undeclaredStrengthNote(demands, oldest, newest),
+      ],
     };
+  }
+
+  /**
+   * What each session asks of its day, for the day-order rules. Reaches past
+   * the window by whatever the calendar read did, under the same overlay: a
+   * proposed session replaces its date's planned work.
+   */
+  private assembleDemands(
+    events: IntervalsEvent[],
+    proposed: ProposedSession[],
+    anchors: { ftp: number; powerZones: number[] | null }
+  ): SessionDemand[] {
+    const replaced = new Set(proposed.map((p) => p.date));
+    const demand = (
+      date: string,
+      session: { type?: string | null; name?: string },
+      source: WorkoutDoc | string | undefined
+    ): SessionDemand =>
+      UNMODELLED_SPORTS.has(session.type ?? "")
+        ? {
+            date,
+            gym: strengthKind(session.name) ?? "undeclared",
+            seconds: 0,
+            workSeconds: 0,
+            highSeconds: 0,
+            unknownSeconds: 0,
+          }
+        : rideDemand(
+            date,
+            source ? this.deps.prescription.read(source, anchors) : undefined,
+            anchors.ftp
+          );
+
+    return [
+      ...events
+        .filter((e) => SESSION_CATEGORIES.has(e.category))
+        .map((e) => ({ e, date: e.start_date_local.slice(0, 10) }))
+        .filter(({ date }) => !replaced.has(date))
+        .map(({ e, date }) => ({
+          ...demand(date, e, e.workout_doc ?? e.description),
+          race: e.category !== "WORKOUT",
+        })),
+      // A load of 0 with no steps clears its date: the caller drafting a day off.
+      ...proposed
+        .filter(
+          (p) =>
+            p.load !== 0 || p.description || UNMODELLED_SPORTS.has(p.type ?? "")
+        )
+        .map((p) => demand(p.date, p, p.description)),
+    ];
   }
 
   /**
@@ -342,13 +430,65 @@ export class TrainingLoadForecast {
   }
 }
 
+function peakRamp(days: TrajectoryDay[]): ForecastResult["peakRollingRamp"] {
+  let peak: ForecastResult["peakRollingRamp"] = null;
+  for (const { date, ramp } of days) {
+    if (ramp !== undefined && (peak === null || ramp > peak.ramp)) {
+      peak = { date, ramp };
+    }
+  }
+  return peak;
+}
+
+function loadFlags(
+  days: TrajectoryDay[],
+  maxRollingRamp: number | undefined
+): ForecastFlag[] {
+  const flags: ForecastFlag[] = [];
+  const highRisk = days.filter((d) => formZone(d.ctl, d.atl) === "high-risk");
+  if (highRisk.length) {
+    flags.push({
+      rule: "high-risk-form",
+      dates: highRisk.map((d) => d.date),
+      detail: "Form in the high-risk zone (-30 or lower).",
+    });
+  }
+  if (maxRollingRamp === undefined) return flags;
+  const over = days.filter((d) => (d.ramp ?? -Infinity) > maxRollingRamp);
+  if (over.length) {
+    flags.push({
+      rule: "rolling-ramp-over-limit",
+      dates: over.map((d) => d.date),
+      detail: `Rolling 7-day ramp over the limit of ${maxRollingRamp} CTL.`,
+    });
+  }
+  return flags;
+}
+
+function undeclaredStrengthNote(
+  demands: SessionDemand[],
+  oldest: string,
+  newest: string
+): string[] {
+  const dates = demands
+    .filter(
+      (d) => d.gym === "undeclared" && d.date >= oldest && d.date <= newest
+    )
+    .map((d) => d.date);
+  if (!dates.length) return [];
+  return [
+    `Gym on ${dates.join(", ")}: the name declares neither heavy nor light, so ` +
+      "high-intensity work the day after was not checked.",
+  ];
+}
+
 /**
  * Weeks run Monday to Sunday, the frame the coaching layer plans in. A week the
  * window only partly covers is reported and flagged rather than dropped: its
  * load is real, its ramp is not comparable to a full week's.
  */
 function rollUpWeeks(
-  days: ForecastResult["days"],
+  days: TrajectoryDay[],
   sessions: ForecastSession[],
   seedCtl: number,
   oldest: string,
@@ -363,7 +503,7 @@ function rollUpWeeks(
     );
   }
 
-  const weeks = new Map<string, ForecastResult["days"]>();
+  const weeks = new Map<string, TrajectoryDay[]>();
   for (const day of days) {
     const start = mondayOf(day.date);
     const bucket = weeks.get(start) ?? [];

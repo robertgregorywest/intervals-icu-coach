@@ -83,6 +83,9 @@ correct copy — is a violation; call the owner. The glossary entry for each say
 | MAP-zone model                                                                                     | `src/shared/map-zones.ts`                                                            |
 | Workout text / `workout_doc` → **Planned steps**, midpoints, **Work step** role, key-session floor | **Prescription module** (`IPrescription.read`; a planned event: `readPlanned`)       |
 | Work-word vocabulary                                                                               | `src/shared/work-words.ts`                                                           |
+| Form zone of a day                                                                                 | `src/shared/form-zone.ts`                                                            |
+| Heavy or light strength, read from a session's name                                                | `src/shared/strength-words.ts`                                                       |
+| **Day label** and the day-order flags                                                              | **Training load module** (`forecast/day-order.ts`)                                   |
 | Pairing a planned event to its ride; a review window's day count and cap                           | **Paired session loader** (inside execution-review)                                  |
 | Middle-band measurement of a ride                                                                  | `src/shared/middle-band.ts`, via the **Training load module**                        |
 | Forecast and trend range caps                                                                      | **Training load module**                                                             |

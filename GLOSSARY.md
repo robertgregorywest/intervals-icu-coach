@@ -146,6 +146,26 @@ _Avoid_: interval (the platform's own detection), effort
 The fitness, fatigue and form a set of proposed sessions would produce, carried forward from what the athlete has delivered.
 _Avoid_: **Projection** (a Tool as one Adapter offers it), prediction
 
+**Form zone**:
+The band of Intervals.icu's fitness chart a day's form falls in: transition, fresh, grey, optimal or high-risk. Counts modelled load only, so it reads a day after heavy strength as fresher than it is.
+_Avoid_: freshness, TSB zone
+
+**Rolling ramp**:
+The change in fitness over the seven days to a given day. A Training week's ramp is the one reading of it taken on the Sunday, and can hide a higher one midweek.
+_Avoid_: weekly ramp (for a rolling figure)
+
+**Day label**:
+What a planned day asks of the athlete: hard, moderate, easy, off, or unclassified when its sessions can't be read. Easy and off are both light. Defined in the coaching philosophy.
+_Avoid_: day type, intensity (for the label)
+
+**Heavy strength**:
+A gym session built on low-rep force work, declared by its name. No high-intensity day follows one.
+_Avoid_: hard gym
+
+**Flag**:
+Something in a Forecast that needs a reason: a load spike, or a day order that breaks the coaching philosophy. Never a refusal.
+_Avoid_: warning, error, violation
+
 **Seed**:
 The fitness and fatigue a Forecast starts from, as delivered on the day before it.
 _Avoid_: starting CTL, baseline

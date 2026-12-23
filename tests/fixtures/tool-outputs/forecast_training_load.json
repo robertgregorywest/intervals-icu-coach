@@ -7,7 +7,7 @@
     "oldest": "2026-10-03",
     "newest": "2026-10-17",
     "basis": {
-      "ftp": 286,
+      "ftp": 275,
       "ftpSource": "athlete-sport-settings",
       "powerZones": [55, 75, 90, 105, 120, 150, 999],
       "ctlDays": 42,
@@ -22,144 +22,207 @@
     "days": [
       {
         "date": "2026-10-03",
-        "load": 25,
-        "ctl": 53.27,
-        "atl": 42.97,
-        "tsb": 10.3,
-        "ramp": -3.01
+        "load": 0,
+        "ctl": 52.68,
+        "atl": 39.64,
+        "tsb": 13.04,
+        "ramp": -3.6,
+        "formZone": "fresh",
+        "label": "off"
       },
       {
         "date": "2026-10-04",
-        "load": 28,
-        "ctl": 52.67,
-        "atl": 40.97,
-        "tsb": 11.7,
-        "ramp": -3.84
+        "load": 54,
+        "ctl": 52.71,
+        "atl": 41.55,
+        "tsb": 11.16,
+        "ramp": -3.8,
+        "formZone": "fresh",
+        "label": "hard"
       },
       {
         "date": "2026-10-05",
         "load": 30,
-        "ctl": 52.14,
-        "atl": 39.51,
-        "tsb": 12.63,
-        "ramp": -3.04
+        "ctl": 52.18,
+        "atl": 40.01,
+        "tsb": 12.16,
+        "ramp": -3.01,
+        "formZone": "fresh",
+        "label": "hard"
       },
       {
         "date": "2026-10-06",
         "load": 15,
-        "ctl": 51.27,
-        "atl": 36.25,
-        "tsb": 15.02,
-        "ramp": -3.63
+        "ctl": 51.3,
+        "atl": 36.68,
+        "tsb": 14.62,
+        "ramp": -3.59,
+        "formZone": "fresh",
+        "label": "easy"
       },
       {
         "date": "2026-10-07",
         "load": 53,
-        "ctl": 51.31,
-        "atl": 38.48,
-        "tsb": 12.83,
-        "ramp": -3.61
+        "ctl": 51.34,
+        "atl": 38.86,
+        "tsb": 12.49,
+        "ramp": -3.58,
+        "formZone": "fresh",
+        "label": "easy"
       },
       {
         "date": "2026-10-08",
         "load": 36,
-        "ctl": 50.95,
-        "atl": 38.15,
-        "tsb": 12.8,
-        "ramp": -3.46
+        "ctl": 50.98,
+        "atl": 38.48,
+        "tsb": 12.5,
+        "ramp": -3.42,
+        "formZone": "fresh",
+        "label": "easy"
       },
       {
         "date": "2026-10-09",
         "load": 25,
-        "ctl": 50.34,
-        "atl": 36.4,
-        "tsb": 13.94,
-        "ramp": -3.61
+        "ctl": 50.37,
+        "atl": 36.68,
+        "tsb": 13.69,
+        "ramp": -3.58,
+        "formZone": "fresh",
+        "label": "easy"
       },
       {
         "date": "2026-10-10",
-        "load": 28,
-        "ctl": 49.81,
-        "atl": 35.28,
-        "tsb": 14.53,
-        "ramp": -3.46
+        "load": 57,
+        "ctl": 50.52,
+        "atl": 39.39,
+        "tsb": 11.14,
+        "ramp": -2.15,
+        "formZone": "fresh",
+        "label": "hard"
       },
       {
         "date": "2026-10-11",
         "load": 0,
-        "ctl": 48.64,
-        "atl": 30.58,
-        "tsb": 18.05,
-        "ramp": -4.03
+        "ctl": 49.34,
+        "atl": 34.14,
+        "tsb": 15.19,
+        "ramp": -3.37,
+        "formZone": "fresh",
+        "label": "hard"
       },
       {
         "date": "2026-10-12",
         "load": 0,
-        "ctl": 47.49,
-        "atl": 26.51,
-        "tsb": 20.98,
-        "ramp": -4.65
+        "ctl": 48.18,
+        "atl": 29.6,
+        "tsb": 18.58,
+        "ramp": -4,
+        "formZone": "fresh",
+        "label": "off"
       },
       {
         "date": "2026-10-13",
         "load": 0,
-        "ctl": 46.38,
-        "atl": 22.98,
-        "tsb": 23.39,
-        "ramp": -4.89
+        "ctl": 47.04,
+        "atl": 25.66,
+        "tsb": 21.38,
+        "ramp": -4.26,
+        "formZone": "transition",
+        "label": "off"
       },
       {
         "date": "2026-10-14",
         "load": 0,
-        "ctl": 45.29,
-        "atl": 19.92,
-        "tsb": 25.36,
-        "ramp": -6.02
+        "ctl": 45.93,
+        "atl": 22.24,
+        "tsb": 23.69,
+        "ramp": -5.41,
+        "formZone": "transition",
+        "label": "off"
       },
       {
         "date": "2026-10-15",
         "load": 0,
-        "ctl": 44.22,
-        "atl": 17.27,
-        "tsb": 26.95,
-        "ramp": -6.73
+        "ctl": 44.85,
+        "atl": 19.28,
+        "tsb": 25.57,
+        "ramp": -6.13,
+        "formZone": "transition",
+        "label": "off"
       },
       {
         "date": "2026-10-16",
         "load": 0,
-        "ctl": 43.18,
-        "atl": 14.97,
-        "tsb": 28.21,
-        "ramp": -7.16
+        "ctl": 43.8,
+        "atl": 16.71,
+        "tsb": 27.08,
+        "ramp": -6.57,
+        "formZone": "transition",
+        "label": "off"
       },
       {
         "date": "2026-10-17",
         "load": 0,
-        "ctl": 42.16,
-        "atl": 12.98,
-        "tsb": 29.18,
-        "ramp": -7.65
+        "ctl": 42.77,
+        "atl": 14.49,
+        "tsb": 28.28,
+        "ramp": -7.76,
+        "formZone": "transition",
+        "label": "off"
+      }
+    ],
+    "peakRollingRamp": {
+      "date": "2026-10-10",
+      "ramp": -2.15
+    },
+    "flags": [
+      {
+        "rule": "light-days-in-a-row",
+        "dates": ["2026-10-01", "2026-10-02", "2026-10-03"],
+        "detail": "3 light days (easy or off) in a row."
+      },
+      {
+        "rule": "easy-day-before-day-off",
+        "dates": ["2026-10-02", "2026-10-03"],
+        "detail": "An easy day directly before a day off; a day off follows the hardest day available."
+      },
+      {
+        "rule": "light-days-in-a-row",
+        "dates": ["2026-10-06", "2026-10-07", "2026-10-08", "2026-10-09"],
+        "detail": "4 light days (easy or off) in a row."
+      },
+      {
+        "rule": "light-days-in-a-row",
+        "dates": [
+          "2026-10-12",
+          "2026-10-13",
+          "2026-10-14",
+          "2026-10-15",
+          "2026-10-16",
+          "2026-10-17"
+        ],
+        "detail": "6 light days (easy or off) in a row."
       }
     ],
     "weeks": [
       {
         "weekStart": "2026-09-28",
         "weekEnd": "2026-10-04",
-        "load": 53,
-        "durationSeconds": 4880,
+        "load": 54,
+        "durationSeconds": 3550,
         "ctlStart": 53.95,
-        "ctlEnd": 52.67,
-        "ramp": -1.28,
+        "ctlEnd": 52.71,
+        "ramp": -1.24,
         "complete": false
       },
       {
         "weekStart": "2026-10-05",
         "weekEnd": "2026-10-11",
-        "load": 187,
-        "durationSeconds": 15355,
-        "ctlStart": 52.67,
-        "ctlEnd": 48.64,
-        "ramp": -4.03,
+        "load": 216,
+        "durationSeconds": 17025,
+        "ctlStart": 52.71,
+        "ctlEnd": 49.34,
+        "ramp": -3.37,
         "complete": true
       },
       {
@@ -167,31 +230,21 @@
         "weekEnd": "2026-10-18",
         "load": 0,
         "durationSeconds": 0,
-        "ctlStart": 48.64,
-        "ctlEnd": 42.16,
-        "ramp": -6.47,
+        "ctlStart": 49.34,
+        "ctlEnd": 42.77,
+        "ramp": -6.57,
         "complete": false
       }
     ],
     "sessions": [
       {
-        "date": "2026-10-03",
-        "name": "Easy 45m",
-        "type": "Ride",
-        "eventId": 137474989,
-        "origin": "planned",
-        "durationSeconds": 2700,
-        "load": 25,
-        "source": "platform"
-      },
-      {
         "date": "2026-10-04",
-        "name": "Openers - race eve (AM, before travel)",
+        "name": "Openers",
         "type": "Ride",
-        "eventId": 137474998,
+        "eventId": 141243441,
         "origin": "planned",
-        "durationSeconds": 2180,
-        "load": 28,
+        "durationSeconds": 3550,
+        "load": 54,
         "source": "platform"
       },
       {
@@ -246,12 +299,12 @@
       },
       {
         "date": "2026-10-10",
-        "name": "Openers — TP eve",
+        "name": "Openers",
         "type": "Ride",
-        "eventId": 140978774,
+        "eventId": 141248127,
         "origin": "planned",
-        "durationSeconds": 2180,
-        "load": 28,
+        "durationSeconds": 3850,
+        "load": 57,
         "source": "platform"
       },
       {
@@ -266,7 +319,8 @@
       }
     ],
     "notes": [
-      "Strength sessions contribute no load, matching Intervals.icu, which assigns none either. A block running two gym sessions a week is therefore under-read on fatigue by this forecast — a stated limit, not a modelling claim."
+      "Strength sessions contribute no load, matching Intervals.icu, which assigns none either. A block running two gym sessions a week is therefore under-read on fatigue by this forecast — a stated limit, not a modelling claim.",
+      "Form zones count modelled load only. Strength has none, so a day after heavy lifting is likely more tiring than its zone suggests."
     ]
   }
 }

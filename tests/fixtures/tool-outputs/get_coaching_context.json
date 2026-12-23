@@ -1,7 +1,7 @@
 {
   "args": {},
   "output": {
-    "asOf": "2026-12-21",
+    "asOf": "2026-12-23",
     "daysWindow": 7,
     "athlete": {
       "id": "i535702",
@@ -16,52 +16,20 @@
       "sport_settings_count": 4
     },
     "fitness": {
-      "date": "2026-12-21",
-      "ctl": 54.8,
-      "atl": 78.5,
-      "tsb": -23.7,
-      "ramp_rate": 0.6
+      "date": "2026-12-23",
+      "ctl": 54.6,
+      "atl": 71,
+      "tsb": -16.4,
+      "form_zone": "optimal",
+      "ramp_rate": 0.5
     },
     "wellnessTrend": [
-      {
-        "date": "2026-12-15",
-        "ctl": 50.5,
-        "atl": 66.1,
-        "tsb": -15.7,
-        "fatigue": null,
-        "soreness": null,
-        "motivation": null,
-        "mood": null,
-        "stress": null,
-        "readiness": 0,
-        "sleep_secs": 0,
-        "sleep_score": 0,
-        "resting_hr": 0,
-        "hrv": 0,
-        "respiration": 0
-      },
-      {
-        "date": "2026-12-16",
-        "ctl": 50.1,
-        "atl": 62.1,
-        "tsb": -12,
-        "fatigue": null,
-        "soreness": null,
-        "motivation": null,
-        "mood": null,
-        "stress": null,
-        "readiness": 0,
-        "sleep_secs": 0,
-        "sleep_score": 0,
-        "resting_hr": 0,
-        "hrv": 0,
-        "respiration": 0
-      },
       {
         "date": "2026-12-17",
         "ctl": 51.1,
         "atl": 66.2,
         "tsb": -15.1,
+        "form_zone": "optimal",
         "fatigue": null,
         "soreness": null,
         "motivation": null,
@@ -79,6 +47,7 @@
         "ctl": 49.9,
         "atl": 57.4,
         "tsb": -7.5,
+        "form_zone": "grey",
         "fatigue": null,
         "soreness": null,
         "motivation": null,
@@ -96,6 +65,7 @@
         "ctl": 52.8,
         "atl": 72.8,
         "tsb": -20,
+        "form_zone": "optimal",
         "fatigue": null,
         "soreness": null,
         "motivation": null,
@@ -113,6 +83,7 @@
         "ctl": 54,
         "atl": 77.1,
         "tsb": -23,
+        "form_zone": "optimal",
         "fatigue": null,
         "soreness": null,
         "motivation": null,
@@ -127,9 +98,46 @@
       },
       {
         "date": "2026-12-21",
-        "ctl": 54.8,
-        "atl": 78.5,
-        "tsb": -23.7,
+        "ctl": 55,
+        "atl": 79.2,
+        "tsb": -24.3,
+        "form_zone": "optimal",
+        "fatigue": null,
+        "soreness": null,
+        "motivation": null,
+        "mood": null,
+        "stress": null,
+        "readiness": 0,
+        "sleep_secs": 0,
+        "sleep_score": 0,
+        "resting_hr": 0,
+        "hrv": 0,
+        "respiration": 0
+      },
+      {
+        "date": "2026-12-22",
+        "ctl": 55.1,
+        "atl": 76.7,
+        "tsb": -21.6,
+        "form_zone": "optimal",
+        "fatigue": null,
+        "soreness": null,
+        "motivation": null,
+        "mood": null,
+        "stress": null,
+        "readiness": 0,
+        "sleep_secs": 0,
+        "sleep_score": 0,
+        "resting_hr": 0,
+        "hrv": 0,
+        "respiration": 0
+      },
+      {
+        "date": "2026-12-23",
+        "ctl": 54.6,
+        "atl": 71,
+        "tsb": -16.4,
+        "form_zone": "optimal",
         "fatigue": null,
         "soreness": null,
         "motivation": null,
@@ -150,7 +158,7 @@
         "activityId": "i210654828",
         "activityName": "MAP ramp test",
         "activityDate": "2026-11-16",
-        "daysAgo": 35
+        "daysAgo": 37
       }
     },
     "mapZones": [
@@ -240,9 +248,9 @@
         "lowPct": 150,
         "highPct": 200,
         "lowW": 540,
-        "highW": 928,
+        "highW": 944,
         "pctText": "150%+",
-        "wattText": "540–928 W"
+        "wattText": "540–944 W"
       }
     ]
   }

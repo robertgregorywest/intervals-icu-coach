@@ -66,6 +66,7 @@ describe("TrainingLoad.summarizeWeek", () => {
     expect(result.bySport.Run).toEqual({ count: 1, tss: 40, hours: 0.5 });
     expect(result.fitness?.ctl).toEqual({ start: 50, end: 53, delta: 3 });
     expect(result.fitness?.tsb).toEqual({ start: 5, end: 3 });
+    expect(result.fitness?.formZone).toEqual({ start: "fresh", end: "grey" });
     expect(result.completedActivities).toHaveLength(2);
     expect(result.events).toHaveLength(1);
     expect(result.events[0].name).toBe("Sweet Spot");

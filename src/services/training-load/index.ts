@@ -10,7 +10,10 @@ export type {
   MiddleBandTrendWeek,
 } from "./trend/types.js";
 export type {
+  DayLabel,
   ForecastBasis,
+  ForecastDay,
+  ForecastFlag,
   ForecastOptions,
   ForecastResult,
   ForecastSession,

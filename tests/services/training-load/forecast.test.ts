@@ -10,7 +10,10 @@ import {
   MAX_FORECAST_DAYS,
   createTrainingLoad,
 } from "../../../src/services/training-load/index.js";
-import type { ForecastOptions } from "../../../src/services/training-load/index.js";
+import type {
+  ForecastOptions,
+  ProposedSession,
+} from "../../../src/services/training-load/index.js";
 import { createAthleteAnchors } from "../../../src/services/athlete-anchors/index.js";
 import { createMap } from "../../../src/services/map/index.js";
 import type { IActivitiesApi } from "../../../src/services/activities/index.js";
@@ -571,5 +574,203 @@ describe("forecast — refusals and read-only behaviour", () => {
     await expect(
       service.forecast({ oldest: OLDEST, newest: NEWEST })
     ).rejects.toThrow(/No FTP/i);
+  });
+});
+
+describe("forecast — day labels", () => {
+  /** The label of one proposed day in an otherwise empty week. */
+  const labelOf = async (session: Omit<ProposedSession, "date">) => {
+    const { result } = await run({
+      sessions: [{ date: "2026-08-12", ...session }],
+    });
+    return result.days.find((d) => d.date === "2026-08-12")!.label;
+  };
+
+  // FTP 286: the middle band runs 217–303 W.
+  it.each([
+    ["10 min at the middle band's floor", "- 10m 217w", "hard"],
+    ["a second short of 10 min", "- 9m59s 217w", "easy"],
+    ["an hour a watt under the floor", "- 60m 216w", "easy"],
+    ["5 min above the middle band", "- 5m 304w", "hard"],
+    ["a 3-min submaximal test", "- 3m 304w\n- 57m 180w", "easy"],
+    ["8 s sprints", "8x\n- Sprint 8s 700w\n- Easy 4m52s 170w", "easy"],
+    ["2.5 h of endurance", "- 2h30m 190w", "moderate"],
+    ["just under 2.5 h of endurance", "- 2h29m 190w", "easy"],
+    ["ten minutes with no power target", "- 50m 180w\n- 10m", "unclassified"],
+  ])("labels %s", async (_what, description, label) => {
+    expect(await labelOf({ description })).toBe(label);
+  });
+
+  it("leaves a bare load unclassified rather than guessing", async () => {
+    expect(await labelOf({ load: 180 })).toBe("unclassified");
+  });
+
+  it("reads a load of 0 as the day being cleared", async () => {
+    expect(await labelOf({ load: 0 })).toBe("off");
+  });
+
+  it("counts any gym session as a hard day", async () => {
+    expect(await labelOf({ type: "WeightTraining", name: "Power" })).toBe(
+      "hard"
+    );
+  });
+
+  it("counts a race as hard with no steps to read", async () => {
+    const { result } = await run(
+      {},
+      {
+        events: [
+          ride("2026-08-12", { category: "RACE_A", description: undefined }),
+        ],
+      }
+    );
+    expect(result.days[2].label).toBe("hard");
+  });
+});
+
+describe("forecast — day-order flags", () => {
+  const HARD = { description: "- 40m 240w" };
+  const EASY = { description: "- 60m 180w" };
+  const LONG = { description: "- 3h 180w" };
+  const VO2 = { description: "- 12m 340w" };
+  const FORCE = { type: "WeightTraining" as const, name: "Strength A — Force" };
+  const POWER = { type: "WeightTraining" as const, name: "Strength B — Power" };
+  const OFF = { load: 0 };
+  type Day = Omit<ProposedSession, "date">;
+
+  const DATES = [10, 11, 12, 13, 14, 15, 16].map((d) => `2026-08-${d}`);
+
+  /** Day-order flags of a Monday-to-Sunday week, as [rule, first, last]. */
+  const flagsOf = async (
+    week: Day[],
+    options: Partial<ForecastOptions> = {},
+    stub: StubOptions = {}
+  ) => {
+    const { result } = await run(
+      {
+        sessions: week.map((day, i) => ({ date: DATES[i]!, ...day })),
+        ...options,
+      },
+      stub
+    );
+    return result.flags
+      .filter((f) => f.rule !== "high-risk-form")
+      .map((f) => [f.rule, f.dates[0], f.dates.at(-1)]);
+  };
+
+  it("flags the original case: hard, easy, off", async () => {
+    expect(await flagsOf([EASY, HARD, EASY, OFF, HARD, EASY, HARD])).toEqual([
+      ["light-days-in-a-row", "2026-08-12", "2026-08-13"],
+      ["easy-day-before-day-off", "2026-08-12", "2026-08-13"],
+    ]);
+  });
+
+  it("flags nothing once the hard day sits before the day off", async () => {
+    expect(await flagsOf([HARD, EASY, HARD, OFF, HARD, EASY, HARD])).toEqual(
+      []
+    );
+  });
+
+  it("allows two hard days in a row and flags the third", async () => {
+    expect(await flagsOf([HARD, HARD, EASY, HARD, HARD, HARD, EASY])).toEqual([
+      ["hard-days-in-a-row", "2026-08-13", "2026-08-15"],
+    ]);
+  });
+
+  it("lets a long Z2 ride break a run of hard days without being light", async () => {
+    expect(await flagsOf([HARD, HARD, LONG, HARD, HARD, LONG, OFF])).toEqual(
+      []
+    );
+  });
+
+  it("flags high intensity the day after a force session only", async () => {
+    expect(await flagsOf([FORCE, VO2, EASY, POWER, VO2, EASY, HARD])).toEqual([
+      ["high-intensity-after-heavy-strength", "2026-08-10", "2026-08-11"],
+    ]);
+  });
+
+  it("allows tempo the day after a force session", async () => {
+    expect(await flagsOf([FORCE, HARD, EASY, HARD, EASY, HARD, EASY])).toEqual(
+      []
+    );
+  });
+
+  it("flags gym on consecutive days, not two days apart", async () => {
+    expect(
+      await flagsOf([FORCE, EASY, POWER, LONG, FORCE, POWER, EASY])
+    ).toEqual([["gym-sessions-under-48h", "2026-08-14", "2026-08-15"]]);
+  });
+
+  it("rests the order rules in a recovery week, but not the strength rule", async () => {
+    expect(
+      await flagsOf([FORCE, VO2, HARD, EASY, OFF, OFF, EASY], {
+        recoveryWeeks: ["2026-08-13"],
+      })
+    ).toEqual([
+      ["high-intensity-after-heavy-strength", "2026-08-10", "2026-08-11"],
+    ]);
+  });
+
+  it("sees a run that starts before the window", async () => {
+    const tempo = { description: "- 40m 240w" };
+    expect(
+      await flagsOf(
+        [HARD, EASY, HARD, EASY, HARD, EASY, HARD],
+        {},
+        { events: [ride("2026-08-08", tempo), ride("2026-08-09", tempo)] }
+      )
+    ).toEqual([["hard-days-in-a-row", "2026-08-08", "2026-08-10"]]);
+  });
+
+  it("does not take an unplanned day past the window for a day off", async () => {
+    expect(await flagsOf([EASY, HARD, EASY, HARD, EASY, HARD, EASY])).toEqual(
+      []
+    );
+  });
+
+  it("says when a gym session's name declares neither heavy nor light", async () => {
+    const { result } = await run({
+      sessions: [{ date: "2026-08-12", type: "WeightTraining", name: "Gym" }],
+    });
+    expect(result.notes.join(" ")).toMatch(/Gym on 2026-08-12/);
+  });
+});
+
+describe("forecast — load flags", () => {
+  // Fitness 50 every day behind the window, so ramp is the change from 50.
+  const wellness = Array.from({ length: 9 }, (_, i) => ({
+    id: `2026-08-0${i + 1}`,
+    ctl: 50,
+    atl: 50,
+    ctlLoad: 50,
+  }));
+  const spike = { sessions: [{ date: "2026-08-12", load: 400 }] };
+
+  it("reports the rolling-ramp peak its calendar week hides", async () => {
+    const { result } = await run(spike, { wellness });
+    expect(result.peakRollingRamp!.date).toBe("2026-08-12");
+    expect(result.peakRollingRamp!.ramp).toBeGreaterThan(5);
+    expect(result.weeks[0].ramp).toBeLessThan(2);
+  });
+
+  it("flags only the days over the caller's limit", async () => {
+    const { result } = await run({ ...spike, maxRollingRamp: 5 }, { wellness });
+    expect(
+      result.flags.find((f) => f.rule === "rolling-ramp-over-limit")?.dates
+    ).toEqual(["2026-08-12"]);
+  });
+
+  it("flags no ramp without a limit", async () => {
+    const { result } = await run(spike, { wellness });
+    expect(result.flags.map((f) => f.rule)).not.toContain(
+      "rolling-ramp-over-limit"
+    );
+  });
+
+  it("names the high-risk days", async () => {
+    const { result } = await run(spike, { wellness });
+    expect(
+      result.flags.find((f) => f.rule === "high-risk-form")?.dates
+    ).toEqual(["2026-08-12"]);
   });
 });
