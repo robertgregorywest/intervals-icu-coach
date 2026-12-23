@@ -25,6 +25,9 @@ async function vote(model: string, prompt: string): Promise<Vote> {
       settingSources: [],
       maxTurns: 1,
       permissionMode: "dontAsk",
+      // No tools offered at all: a judge that reached for one would spend its
+      // only turn on it and return no vote.
+      tools: [],
       allowedTools: [],
       // One-shot vote; keep it out of ~/.claude/projects.
       persistSession: false,

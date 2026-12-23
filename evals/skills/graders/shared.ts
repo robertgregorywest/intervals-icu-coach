@@ -84,11 +84,19 @@ export const skillInvoked = defineGrader(
     const viaTool = run.toolUses.some(
       (t) => t.name === "Skill" && skillMatches(t.input.skill, skill)
     );
-    // A slash-invoked forked skill runs out of band: the transcript holds only
-    // its report, as an assistant message carrying `local_command_source`.
+    // A slash command is expanded before the model sees it, so an inline skill
+    // leaves no call in the transcript: that the session offered the command
+    // is the evidence. A forked one reports in a `local_command_source` message.
+    const slashed = run.evalCase.prompt.trim().split(/\s/)[0] === `/${skill}`;
     const viaSlash =
-      run.evalCase.prompt.trimStart().startsWith(`/${skill}`) &&
-      run.messages.some((m) => "local_command_source" in m);
+      slashed &&
+      run.messages.some(
+        (m) =>
+          "local_command_source" in m ||
+          (m.type === "system" &&
+            m.subtype === "init" &&
+            m.slash_commands.includes(skill))
+      );
     return {
       passed: viaTool || viaSlash,
       explanation: viaTool
