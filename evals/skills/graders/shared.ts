@@ -22,11 +22,15 @@ const BUILD_TOOLS = new Set([
   ).map((t) => t.name),
 ]);
 
+const KNOWN_TOOLS = new Set(["describe", ...TOOLS.map((t) => t.name)]);
+
 const TIERS = ["read-only", "build", "build-replace"] as const;
 type Tier = (typeof TIERS)[number];
 
 function callAllowed(tier: Tier, call: string): boolean {
   const [tool] = call.split(/\s/);
+  // The CLI refuses a name it doesn't know, so a wrong guess did nothing.
+  if (!KNOWN_TOOLS.has(tool!)) return true;
   if (tier === "build-replace" && tool === "update_event") return true;
   const allowed = tier === "read-only" ? READ_ONLY_TOOLS : BUILD_TOOLS;
   return allowed.has(tool) && !/--yes\b/.test(call);
