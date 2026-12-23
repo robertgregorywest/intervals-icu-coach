@@ -42,7 +42,7 @@ The `coaching-philosophy` skill ships with the repo, so it's always present. If 
 | Topic                | Tools                                                                                                                                                                                              |
 | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Training load        | `get_coaching_context` (CTL/ATL/TSB, ramp rate, readiness)                                                                                                                                         |
-| Week/block planning  | Combine season position + fitness snapshot + philosophy rules, then cost the draft with `forecast_training_load` — see _Load check_ below                                                          |
+| Week/block planning  | Combine season position + fitness snapshot + philosophy rules, then cost the draft with `forecast_training_load` — see _Load and order check_ below                                                |
 | Performance analysis | `get_fitness_summary`, `get_power_curve`, `compare_intervals`                                                                                                                                      |
 | Execution review     | `get_execution_digest` over the watermark window, read against [execution-review-lenses.md](execution-review-lenses.md) — see _Execution review_ above                                             |
 | Aerobic efficiency   | `get_aerobic_decoupling`                                                                                                                                                                           |
@@ -74,12 +74,28 @@ none of the context stack and is instructed not to coach. Ask it for numbers, th
 and anything that would make a figure misleading; decide what they _mean_ here, where the
 philosophy, `steering.md`, `season.md` and the log are loaded.
 
-## Load check (when planning a week or block)
+## Load and order check (when planning a week or block)
 
-Draft the sessions, then **verify the load — don't eyeball it.** Planning by session _type_ (VO2 + Z2 + long ride, constraints respected) reliably feels like a build week while quietly landing at maintenance load. So cost the draft before it is written:
+Draft the sessions, then **verify the load and the day order — don't eyeball them.** Planning by session _type_ (VO2 + Z2 + long ride, constraints respected) reliably feels like a build week while quietly landing at maintenance load. So cost the draft before it is written:
 
 - **Forecast it.** Call `forecast_training_load` over the planned range with the drafted sessions, and compare `weeks[].ramp` to the block's ramp target in `season.md`. Nothing is written to the calendar, so iterate freely — change a session, forecast again. Its description covers what a session can carry, how proposed sessions overlay the calendar, and the basis each figure states; read the basis before quoting a number.
-- **Read what it leaves out.** Strength carries no load, so a week with two gym sessions is under-read on fatigue. And the forecast says what the sessions would cost _if ridden as written_ — whether they will be is what the execution review answers.
+- **Pass the season's limits.** `maxRollingRamp` from the rolling-ramp limit in `season.md` (without
+  one, report the peak and say no limit is set), and `recoveryWeeks` for any recovery or taper week.
+  Give sessions their `description` where you can: a bare `load` leaves its day `unclassified`, and
+  you check that day's order by reading the draft. Name gym sessions `Force` or `Power`.
+- **Recheck after every change, the whole week.** Any edit to a draft — a session added, moved,
+  swapped or made bigger, "a bit more load" included — means a fresh forecast of the full range,
+  read for `weeks[].ramp`, `peakRollingRamp` **and** `flags`. Then look at the order yourself
+  against the philosophy's _Day order_: is each day off behind the hardest day available? Adding
+  load to an existing order is how a poor one gets in.
+- **Reorder first, then explain.** Fix a flag by moving sessions where the athlete's constraints
+  allow. Each flag left, and each exception to _Day order_, gets a one-line reason in the plan
+  you present ("Wed easy before Thu off: Thu is travel, Tue is the only long slot"). A flag never
+  blocks a plan.
+- **Show the shape.** When presenting a week or block, chart daily form (`days[].tsb`) and rolling
+  7-day ramp (`days[].ramp`) if a chart tool is available; otherwise name the lowest form and the
+  peak ramp with their dates.
+- **Say what it leaves out.** Strength carries no load, so a week with two gym sessions is under-read on fatigue: tell the athlete so with the plan. And the forecast says what the sessions would cost _if ridden as written_ — whether they will be is what the execution review answers.
 - **Quick check without the tool:** weekly TSS ≈ **7 × CTL** holds fitness; add **~42 TSS/week for every +1 CTL/week** of intended ramp. (At CTL 50, a +5/wk build week wants ~560 TSS; ~350 is a maintenance week wearing a build label.) This is a linearisation of what the forecast computes exactly — use it to sanity-check a forecast or when the tool is unavailable, not in place of one.
 - **Weekend is the ramp lever.** Under a midweek time cap, weekday rides can't carry a build week alone — the long ride and any second weekend session are what move CTL. Size those first.
 - **Flag, don't silently choose.** Always present the plan's projected CTL ramp _vs_ the `season.md` target explicitly. When it undershoots target without a deliberate reason (deload/recovery week, illness, a readiness flag), say so, name the levers that would close the gap, and let the athlete decide. A deload week _should_ undershoot — the check is block-aware.
@@ -108,6 +124,6 @@ Keep `coaching-log.md` current so future sessions inherit this one's decisions a
 - **Writing `season.md` or `steering.md`** — an edit, a block-boundary tidy, a new season: read [context-files.md](context-files.md) first. It gives every fact one home and the checks the write must pass. Compute the current block live from the macro table + today's date; a block that has changed since the last write is the cue for the tidy.
 - Honor the execution rules in the `coaching-philosophy` skill (Z2 caps, high-intensity scheduling, recovery week cadence, fueling rules) — unless `docs/personal/steering.md` overrides them, in which case follow steering and say so.
 - Season position from `season.md` governs what kind of work is appropriate — don't prescribe VO2 in a recovery week.
-- **Show projected load with every plan.** State the week's projected CTL ramp vs the `season.md` target before the athlete signs off — an under-target build week may be right, but only as a visible, deliberate choice, never an accident. See _Load check_ above.
+- **Show projected load with every plan.** State the week's projected CTL ramp vs the `season.md` target before the athlete signs off — an under-target build week may be right, but only as a visible, deliberate choice, never an accident. See _Load and order check_ above.
 - When MAP is null, follow `mapWarning` before prescribing %MAP-anchored work.
 - **Don't author structured workouts in this skill.** Plan and discuss freely here, but any _write_ of a session to Intervals.icu must go through the matching skill (invoke it with the Skill tool): **bike/run** — `create_workout` or a `steps`-bearing `update_event` — through `plan-workout` (library-first, then the build: syntax cheatsheet, power-conversion, head-unit ramp-splitting); **gym/strength** — `create_strength_workout` — through `plan-strength-training` (season-phase dose, placement rules, exercise selection by stimulus-to-fatigue ratio, shown to the athlete before it writes). Calling the write tools directly skips all of that. Delegation is cheap: the matching skill reuses the `get_coaching_context` snapshot and personal files you've already loaded this session rather than re-fetching. Calendar-only edits (move/delete an event, change category) are fine to do here.
