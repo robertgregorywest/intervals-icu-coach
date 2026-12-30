@@ -296,9 +296,10 @@ describe("scheduleLibraryWorkout — round trip through Intervals.icu", () => {
 });
 
 describe("scheduleStrength", () => {
-  it("writes a WeightTraining event with the prose verbatim", async () => {
+  it("writes a WeightTraining event with each line its own paragraph", async () => {
     const { scheduling, createEvents } = setup();
-    const description = "Box Squat 3×5 @ RPE 7\nTrap Bar Deadlift 3×5 @ RPE 8";
+    const description =
+      "Warm-up 6-8 min.\n\nBox Squat 3×5 @ RPE 7\nTrap Bar Deadlift 3×5 @ RPE 8\n";
 
     const result = await scheduling.scheduleStrength({
       name: "Strength Session",
@@ -312,7 +313,8 @@ describe("scheduleStrength", () => {
         type: "WeightTraining",
         name: "Strength Session",
         start_date_local: "2024-04-01T00:00:00",
-        description,
+        description:
+          "Warm-up 6-8 min.\n\nBox Squat 3×5 @ RPE 7\n\nTrap Bar Deadlift 3×5 @ RPE 8",
         external_id: "mcp-2024-04-01-strength-session",
       }),
     ]);
@@ -454,6 +456,21 @@ describe("updateEvent — the structure guard", () => {
     });
     expect(updateEvent).toHaveBeenCalledWith(1, {
       description: "Easy day.\n\n- 10m 150w",
+    });
+  });
+
+  it("gives each line of a gym session's new description its own paragraph", async () => {
+    const { scheduling, updateEvent } = setup({
+      events: {
+        getEvent: async () =>
+          ({ id: 1, category: "WORKOUT", type: "WeightTraining" }) as never,
+      },
+    });
+    await scheduling.updateEvent(1, {
+      description: "Box Squat 3×5\nStep-Up 3×5 each leg",
+    });
+    expect(updateEvent).toHaveBeenCalledWith(1, {
+      description: "Box Squat 3×5\n\nStep-Up 3×5 each leg",
     });
   });
 

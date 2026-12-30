@@ -116,6 +116,21 @@ export function buildEvent(
   });
 }
 
+/**
+ * Gym prose with every line its own paragraph. The calendar's event dialog
+ * renders a description as Markdown, where a single newline is a space, so a
+ * session written one exercise per line reads as one run-on block. A bullet
+ * list would also break the lines, but Intervals.icu parses `- ` as a workout
+ * step and reads "2×30m" in it as a duration.
+ */
+export function strengthDescription(prose: string): string {
+  return prose
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line !== "")
+    .join("\n\n");
+}
+
 /** How every calendar write addresses a day: local midnight. */
 export function startOfDay(date: string): string {
   return `${date}T00:00:00`;

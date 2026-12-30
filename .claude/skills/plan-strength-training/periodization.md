@@ -39,7 +39,6 @@ maintain (sometimes even improve) while the bike stays the priority.
 - **Power / RFD:** low reps (**~3–5**), sub-maximal load, **maximal bar/jump velocity**; stop the set
   when speed drops. Jumps ~**2–4 × 3–5**.
 - **GPP / re-entry after a break only:** higher reps (8–12) briefly to re-groove before loading.
-- Never prescribe kg — the athlete auto-regulates by RPE and by whether the bar/jump is still fast (SKILL.md Constraints).
 
 ## Mapping a block to a template
 
@@ -62,10 +61,7 @@ Read the **current block, its strength frequency, and phase intent** from `docs/
 - **Competition.** Keep the nervous system sharp only — a short jumps/primer touch in race week,
   nothing that leaves fatigue. → sharpen template, trimmed.
 
-## Placement within the week
+## Recovery weeks
 
-Placement is a hard constraint — the rules are in SKILL.md Constraints. Two strength-specific
-applications:
-
-- With **2×/week**, both gym sessions usually land on or beside the two weekend quality days.
-- **Recovery weeks** (every 3–4 build weeks) cut gym volume too — drop a session or halve the sets.
+Every 3–4 build weeks the gym drops too: one session, or half the sets, on the block's current
+rotation.

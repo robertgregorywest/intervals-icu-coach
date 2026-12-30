@@ -169,7 +169,8 @@ const createStrengthWorkoutSchema = z.object({
     .string()
     .describe(
       "Free-form description of the strength session. " +
-        "Include exercises, sets, reps, load, and RPE. " +
+        "Include exercises, sets, reps, load, and RPE, one exercise per line; " +
+        "each line is written as its own paragraph, so it shows as its own line on the calendar. " +
         'Example: "Box Squat 3×5 @ RPE 7\\nTrap Bar Deadlift 3×5 @ RPE 8\\nBulgarian Split Squat 3×8 each leg\\nPull-ups 3×8"'
     ),
   externalId: externalIdField,

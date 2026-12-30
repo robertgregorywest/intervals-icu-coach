@@ -7,6 +7,7 @@ import type { IntervalsEvent, SportType } from "../../types.js";
 import {
   assertTargetedWorkSteps,
   buildEvent,
+  strengthDescription,
   workoutEvent,
 } from "./builder.js";
 import { updateEvent } from "./update.js";
@@ -61,9 +62,14 @@ export class WorkoutScheduling implements IWorkoutScheduling {
   }
 
   async scheduleStrength(session: StrengthSession): Promise<ScheduledWorkouts> {
-    return this.write(workoutEvent({ ...session, type: "WeightTraining" }), {
-      warn: false,
-    });
+    return this.write(
+      workoutEvent({
+        ...session,
+        description: strengthDescription(session.description),
+        type: "WeightTraining",
+      }),
+      { warn: false }
+    );
   }
 
   updateEvent(id: number, changes: EventChanges): Promise<IntervalsEvent> {

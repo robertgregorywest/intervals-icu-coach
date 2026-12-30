@@ -5,99 +5,80 @@ description: Plan, schedule or review a gym / strength session on Intervals.icu,
 
 # plan-strength-training
 
-Decides the gym session, agrees it with the athlete and schedules it as a `WeightTraining`
-event. It is the operational "how"; the durable "why" lives in the `coaching-philosophy` skill's
+Turns a **brief** into exercise lines, agrees them with the athlete and schedules them as a
+`WeightTraining` event. The "why" of strength is the `coaching-philosophy` skill's
 [strength pillar](../coaching-philosophy/strength.md).
 
-## Session-start moves
+## 1. Take the brief
 
-Sync `docs/personal/` before reading anything in it — follow `docs/agents/personal-sync.md` (from
-the project root); skip it if a `coaching-session` in this conversation already synced.
+Usually a `coaching-session` hands over with the week already laid out. Its brief is settled: the
+**day**, **force or power**, the **phase**, the hard rides around it, any readiness cut, and the last
+logged top set. The context snapshot and personal files are in this conversation too; reuse them.
 
-Read `docs/agents/icu-cli.md` (from the project root) before your first CLI call — working
-directory, piping, `describe`. You run at its **Build** tier — or **Build, replacing an event**
-when the athlete has agreed in this conversation that the session replaces a planned one.
+Fill a gap from what is already loaded, then from `season.md` (block, frequency, strength targets)
+and `steering.md` (overrides win). An exercise named in the brief is a request to honour; the rest of
+the session is still yours to build in step 3.
 
-**Reuse, don't repeat.** If you arrived from a `coaching-session` (or already gathered these this
-turn), the `get_coaching_context` snapshot and the personal files are already in context — reuse them,
-don't re-fetch. Re-fetch only what's missing. Invoked cold, gather 1–2 in parallel:
+**Asked directly, with no day agreed?** Then the context isn't loaded either: sync `docs/personal/`
+(`docs/agents/personal-sync.md`), read `season.md` and `steering.md`, call `get_coaching_context`, and
+place the session by the execution rules in `.claude/skills/coaching-philosophy/SKILL.md` before
+going on.
 
-1. **`get_coaching_context`** — today's CTL/ATL/TSB, ramp rate, readiness, and the 7-day wellness
-   trend. Gym load is layered on top of an already-fatigued system; readiness gates volume. Don't
-   ask the athlete for fitness — read it (or reuse the snapshot already in context).
-2. **`docs/personal/season.md`** — the **current block** sets strength **frequency and intent**
-   (build/reload vs maintain). Also `docs/personal/steering.md` (overrides win on conflict).
-   The philosophy's [strength pillar](../coaching-philosophy/strength.md) and the execution rules in
-   `.claude/skills/coaching-philosophy/SKILL.md` are the hard constraints.
-3. **Know the week's hard bike/track days** (ask, or `get_events`) — placement matters as much as
-   content (see Constraints). This is usually the one item a delegating `coaching-session` hasn't
-   already gathered.
+Done when day, force or power, and phase are each stated.
 
-## Decision tree
+## 2. Load the menu and the history
 
-```
-User wants a gym session / strength plan
-    │
-    ▼
-get_coaching_context  +  read season.md / steering.md      (parallel)
-    │
-    ▼
-What block are we in?  →  frequency (×/week) + intent      → periodization.md
-    │                      (build · reload · maintain · sharpen)
-    ▼
-Readiness OK + which bike days are hard this week?
-    │
-    ▼
-Pick the template tier for the phase                       → sessions.md
-    │
-    ▼
-Place it right                                             → Constraints
-    │
-    ▼
-Fill the template in by stimulus-to-fatigue ratio          → exercises.md
-    │  (adjust for readiness, niggles, the day's placement)
-    ▼
-Show the athlete the exercise lines  →  agreed?  →  write it
-```
+Every time, before drafting:
 
-**Writing it.** Schedule with `create_strength_workout` — name, date, description =
-`exercise · sets×reps · RPE` lines, `\n`-separated — with an `externalId` (e.g.
-`strength-2026-08-05`) so a re-plan upserts rather than duplicates. When the session replaces a
-planned event the athlete has agreed to drop, write onto that id with `update_event --yes` instead.
-Confirm what was written from the tool's response, not from the draft.
+- Read [sessions.md](sessions.md) (the slots for each phase) and [exercises.md](exercises.md) (what
+  can fill them, with cues).
+- Read `docs/agents/icu-cli.md` if this conversation hasn't, then `get_events` from the start of the
+  current block and list each `WeightTraining` event's exercises. You run at its **Build** tier, or
+  **Build, replacing an event** when the athlete has agreed that the session replaces a planned one.
 
-## The five principles (the lens for every decision)
+The history answers two questions: what load and reps the **main lift** builds on, and which
+**rotation** the other slots are on. The draft itself comes from the slots, not from last week's text.
 
-One line each; the reasoning and source posts are in [principles.md](principles.md).
+Done when you can name the main lift's last prescription and the exercise each slot last held.
 
-1. **Strength serves the bike** — aerobic work is always the higher priority; strength and fitness are built _together_, never traded off.
-2. **Minimum effective dose** — as much as necessary, not as much as possible. Ask "what can I _remove_?" before "what can I add?"
-3. **Train both ends of the force–velocity curve** — heavy builds the force ceiling; speed/jumps train how fast you reach it (RFD).
-4. **Pick exercises by stimulus-to-fatigue ratio for the phase** — multi-joint over isolation, stable over unstable, specificity over novelty. → [exercises.md](exercises.md)
-5. **Individualise; evidence-informed, not evidence-blind** — no fixed template; decide for the athlete and the moment in the season.
+## 3. Draft the session
 
-## Constraints (respect the coaching-philosophy execution rules)
+Fill the phase's slots in order, top to bottom:
 
-- **Frequency is set by the block** — read it from `season.md`. **Never exceed 2×/week.**
-- **Auto-regulate load by RPE / bar velocity**, never prescribe absolute kg — the athlete's gym
-  numbers are not in `get_coaching_context`, and Peden's method is intent-and-velocity led anyway.
-- **Placement:** stack strength on a **hard ride day** (ride AM / gym PM, a few hours apart) so easy
-  days stay truly easy. **No high-intensity bike day _after_ heavy lifting**, and **48 h between gym
-  sessions** — what counts as heavy, and the day-order rules, are the philosophy's
-  ([strength.md](../coaching-philosophy/strength.md),
-  [structure.md](../coaching-philosophy/structure.md) → _Day order_). **Name the session for what it
-  is** (`Force` or `Power`, as in [sessions.md](sessions.md)): the forecast reads heavy or light
-  from the name. **Never a fatiguing gym
-  day the day before a track session.** Two-a-days only on weekends / WFH days.
-- **The bike is the priority.** If a session would compromise the quality of a key ride or track
-  session, cut it or lighten it — that is the whole point of the method.
+- **Fast before heavy, heavy before the rest.** Jumps open the session straight after the warm-up,
+  while the nervous system is fresh; then the main lift, hinge, single-leg, trunk.
+- **The main lift stays, the other slots rotate.** The main lift progresses by the season's plan.
+  Every other slot changes exercise at each new block, and within a week the two sessions hold
+  different exercises in the same slot.
+- **Every exercise comes from [exercises.md](exercises.md).** Suggest one from outside it as a
+  question to the athlete, before it goes in a draft.
+- **Dose by RPE and bar speed**, with reps, sets and range from the phase
+  ([periodization.md](periodization.md)). Write kg only where `steering.md` tracks a lift in kg.
+- **Subtract for readiness or a key ride close by**: drop the last set of each lift, or a point of
+  RPE. The bike is the priority.
 
-## The pursuit application
+Done when the lines run in slot order, every exercise is in the library, and each non-main slot
+matches the current rotation.
 
-For a track pursuiter the **standing start** is where strength transfers most directly to the bike.
-When the start is a limiter, that makes **maximal force + rate of force development from a dead stop**
-the headline strength target — heavy low-rep bilateral work, loaded jumps, and dead-stop/accelerative
-lifts. Read the season's **actual** strength target, limiters, and current block from
-`docs/personal/season.md` (with `steering.md` overrides) — it changes through the year, don't assume.
-How the dose shifts block-to-block is the off↔in-season model in
-[periodization.md](periodization.md); ready-to-run templates are in [sessions.md](sessions.md).
+## 4. Agree it, then write it
+
+Show the athlete the exercise lines, with one line on what changed since the last session of this
+type. A brief that says the session is "agreed" has agreed the day and intent; the lines still get
+shown. Write once they say yes.
+
+- `create_strength_workout` with name, date, description and an `externalId` such as
+  `strength-2026-08-05`, so a re-plan upserts. To replace a planned event the athlete agreed to
+  drop, use `update_event --yes` on its id instead.
+- **Name** it with `Force` or `Power`, as [sessions.md](sessions.md) does: the forecast reads heavy or
+  light from the name.
+- **Description**: a short note first (timing, warm-up, the load reference), then one exercise per
+  line as `Exercise sets×reps @ RPE (cue)`. Start lines with the exercise name; a leading `- ` turns
+  a line into a workout step.
+
+Done when the tool's response shows the session as agreed.
+
+## Reasoning about strength
+
+For a question rather than a session (transfer to the standing start, why jumps, how the dose moves
+through the year), read [principles.md](principles.md) and [periodization.md](periodization.md), and
+take the season's actual limiter and target from `season.md`.

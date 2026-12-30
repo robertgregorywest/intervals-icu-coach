@@ -1,8 +1,8 @@
 # Exercise library — for cyclists, by stimulus-to-fatigue ratio
 
-Peden's catalogue, with the cyclist rationale, technique cues, and where each sits on the
-stimulus-to-fatigue ratio (SFR). Select by **SFR for the current phase** ([periodization.md](periodization.md)),
-not by what looks hardest. (Loads auto-regulated by RPE / velocity, never fixed kg — SKILL.md Constraints.)
+The whole menu for the slots in [sessions.md](sessions.md): Peden's catalogue, with the cyclist
+rationale, technique cues, and where each sits on the stimulus-to-fatigue ratio (SFR). Select by
+**SFR for the current phase** ([periodization.md](periodization.md)), not by what looks hardest.
 
 Golden rule for selection: **"Stop asking what's the best exercise for cyclists. Start asking what's
 the best exercise _right now_."** The best exercise isn't the most impressive or the most tiring —
@@ -20,8 +20,6 @@ range and cut volume in-season (see box/pin variants).
 - **Box Squat / Pin Squat** — reduced-range, dead-stop squatting. Lower soreness, still a strong
   neuromuscular stimulus; the pause kills the stretch-reflex so you **accelerate hard** out of the
   bottom. A go-to in-season squat.
-- **Leg Press** — big bilateral force with a stable, low-skill setup and low trunk/technical fatigue.
-  Good when you want quad/whole-leg force without loading the spine or when technique limits the bar.
 - **Trap-bar (hex-bar) Deadlift** — a hip-and-knee compound that's easy to load and accelerate;
   friendlier to the back than a conventional pull. Excellent for **max force and for jumps** (below).
 
@@ -68,14 +66,12 @@ Exercises:
 - **Split Squat / Bulgarian Split Squat** — loaded single-leg strength through a big range; scalable
   by load and by how much the rear foot assists. **Contralateral loading** (weight on the opposite
   side) adds a pelvic-stability/anti-lateral-flexion demand.
-- **Single-leg Leg Press** — heavy single-leg force with minimal balance tax when you want the limb
-  stimulus without the stabilisation cost.
 
 ## Power / RFD (velocity end, low fatigue)
 
-The low-cost way to train speed and keep the nervous system sharp — see principle 3 in
-[principles.md](../plan-strength-training/principles.md). High neuromuscular stimulus, **low fatigue** → excellent in-season
-and through a taper.
+**First in the session, straight after the warm-up**: principle 3 in [principles.md](principles.md)
+has the evidence. The low-cost way to train speed and keep the nervous system sharp: high
+neuromuscular stimulus, **low fatigue** → excellent in-season and through a taper.
 
 - **Loaded Jumps** (jump squat, trap-bar jump, dumbbell CMJ) — express force at **high velocity**,
   train RFD and fast-twitch recruitment for a fraction of a heavy barbell's fatigue. The tool to
@@ -88,9 +84,9 @@ and through a taper.
 ## Trunk
 
 - **Seated Good Morning** (above) is the headline loaded-trunk builder.
-- **Anti-flexion / anti-rotation** holds and carries (e.g. loaded carries, Pallof) for a stiff trunk
-  that transfers force through the hips and holds a fixed aero position under fatigue. Keep volume
-  minimal — this is support work, not the session.
+- **Loaded Carry** — a heavy walk with dumbbells or the trap bar, one-sided for an anti-lateral-flexion
+  demand. Builds a stiff trunk that transfers force through the hips and holds a fixed aero position
+  under fatigue. Keep volume minimal: this is support work, not the session.
 
 ## Use with care / avoid
 

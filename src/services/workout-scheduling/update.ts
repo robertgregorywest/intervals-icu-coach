@@ -5,6 +5,7 @@ import type { IntervalsEvent } from "../../types.js";
 import {
   assertTargetedWorkSteps,
   startOfDay,
+  strengthDescription,
   toDescription,
 } from "./builder.js";
 import type { EventChanges } from "./types.js";
@@ -39,6 +40,7 @@ export async function updateEvent(
   // makes Intervals.icu reparse the text as workout-text. On a structured
   // WORKOUT event, anything that isn't a valid step line collapses
   // workout_doc.steps. Force callers to use `steps` for WORKOUT updates.
+  let prose = description;
   if (description !== undefined && !steps) {
     const existing = await eventsApi.getEvent(id);
     const hasSteps = (existing.workout_doc?.steps?.length ?? 0) > 0;
@@ -55,6 +57,9 @@ export async function updateEvent(
           "update the metadata fields only (name, date, color, category, type)."
       );
     }
+    if ((type ?? existing.type) === "WeightTraining") {
+      prose = strengthDescription(description);
+    }
   }
 
   if (steps) assertTargetedWorkSteps(steps, prescription);
@@ -65,7 +70,7 @@ export async function updateEvent(
   if (type !== undefined) data.type = type;
   if (color !== undefined) data.color = color;
   if (date) data.start_date_local = startOfDay(date);
-  if (description !== undefined) data.description = description;
+  if (prose !== undefined) data.description = prose;
   if (steps) data.description = toDescription(parser, steps, notes);
 
   return eventsApi.updateEvent(id, data);

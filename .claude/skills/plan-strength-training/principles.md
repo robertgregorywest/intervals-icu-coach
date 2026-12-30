@@ -50,6 +50,12 @@ Power output — the thing that drives the bike — needs stimulus from **both**
   fast-twitch recruitment a heavy barbell can't, at **a fraction of the fatigue cost**. In intense
   blocks when heavy is too much, jumps **keep the nervous system sharp and fast-twitch firing.**
   "You don't lose strength overnight, but you lose neuromuscular sharpness fast."
+- **Fast work goes first.** Jumps are only a speed stimulus if they are fast, and heavy sets before
+  them take the speed off: in a meta-analysis of lower-body sequencing (Marshall et al., 2021), jumps
+  straight after heavy sets came out no better or slightly worse, with fatigue masking any
+  potentiation. A few low-rep jump sets cost the squat that follows little. The same logic sets the
+  rest of the order: strength gains favour the lifts done early in a session (ACSM, 2026), so the
+  main lift comes next.
 - **Intent on every rep.** Whatever the load, try to **accelerate the bar maximally** — that's what
   recruits high-threshold units and trains RFD. If you grind everything, rethink your gym approach.
   **Dead-stop** variations (pause / from pins / from the floor) force hard acceleration and are
